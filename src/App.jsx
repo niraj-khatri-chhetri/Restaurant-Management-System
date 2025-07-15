@@ -1,45 +1,45 @@
-import React, { useEffect, useState } from "react";
-import { BrowserRouter, Route, Navigate, Routes } from "react-router-dom";
-import { useSelector } from "react-redux";
+import React, { useEffect, useState, Suspense } from 'react';
+import { BrowserRouter, Route, Navigate, Routes } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
-import Home from "./pages/landing/Home.jsx";
-import Signin from "./pages/auth/Signin.jsx";
-import Signup from "./pages/auth/Signup.jsx";
-import Product from "./pages/product/Product.jsx";
-import axios from "axios";
-import LoadingScreen from "./components/Loading.jsx";
+import Home from './pages/landing/Home.jsx';
+import Signin from './pages/auth/Signin.jsx';
+import Signup from './pages/auth/Signup.jsx';
+import Product from './pages/product/Product.jsx';
+import axios from 'axios';
+import LoadingScreen from './components/Loading.jsx';
 
 // Axios configuration
 axios.defaults.withCredentials = true;
 
 const currentUrl = window.location.href;
-const firstSlashIndex = currentUrl.indexOf("/", currentUrl.indexOf("//") + 2);
+const firstSlashIndex = currentUrl.indexOf('/', currentUrl.indexOf('//') + 2);
 const baseUrl =
   firstSlashIndex !== -1
     ? currentUrl.substring(0, firstSlashIndex)
     : currentUrl;
 
 switch (baseUrl) {
-  case "http://localhost:3000":
-  case "http://localhost:3001":
-  case "http://localhost:3002":
-    console.log("Local Server");
-    axios.defaults.baseURL = "http://localhost:8000/";
+  case 'http://localhost:3000':
+  case 'http://localhost:3001':
+  case 'http://localhost:3002':
+    console.log('Local Server');
+    axios.defaults.baseURL = 'http://localhost:8000/';
     break;
-  case "http://192.168.1.95:3000/":
-    console.log("Local Server");
-    axios.defaults.baseURL = "http://192.168.1.95:8000/";
+  case 'http://192.168.1.95:3000/':
+    console.log('Local Server');
+    axios.defaults.baseURL = 'http://192.168.1.95:8000/';
     break;
-  case "https://frontend.bookmeworld.com":
-    console.log("Deployed Server");
-    axios.defaults.baseURL = "https://backend.bookmeworld.com/";
+  case 'https://frontend.bookmeworld.com':
+    console.log('Deployed Server');
+    axios.defaults.baseURL = 'https://backend.bookmeworld.com/';
     break;
-  case "https://bookmeworld.com":
-    console.log("Deployed Server");
-    axios.defaults.baseURL = "https://backend.bookmeworld.com/";
+  case 'https://bookmeworld.com':
+    console.log('Deployed Server');
+    axios.defaults.baseURL = 'https://backend.bookmeworld.com/';
     break;
   default:
-    console.log("Unknown Server");
+    console.log('Unknown Server');
     break;
 }
 
@@ -55,30 +55,30 @@ axios.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const refreshToken = localStorage.getItem("refreshToken");
+        const refreshToken = localStorage.getItem('refreshToken');
         if (!refreshToken) {
-          console.error("No refresh token available. Redirecting to sign-in.");
+          console.error('No refresh token available. Redirecting to sign-in.');
           localStorage.clear();
-          window.location.href = "/signIn";
+          window.location.href = '/signIn';
           return;
         }
 
-        console.log("Refreshing access token...");
+        console.log('Refreshing access token...');
         const { data } = await axios.post(
-          "/auth/user/access/token",
+          '/auth/user/access/token',
           { refreshToken },
-          { headers: { "Content-Type": "application/json" } }
+          { headers: { 'Content-Type': 'application/json' } }
         );
 
-        localStorage.setItem("accessToken", data.accessToken);
+        localStorage.setItem('accessToken', data.accessToken);
 
         // Retry original request with new access token
-        originalRequest.headers["Authorization"] = `Bearer ${data.accessToken}`;
+        originalRequest.headers['Authorization'] = `Bearer ${data.accessToken}`;
         return axios(originalRequest);
       } catch (refreshError) {
-        console.error("Token refresh failed:", refreshError);
+        console.error('Token refresh failed:', refreshError);
         localStorage.clear();
-        window.location.href = "/signIn";
+        window.location.href = '/signIn';
         return Promise.reject(refreshError);
       }
     }
@@ -98,6 +98,7 @@ const App = () => {
             <LoadingScreen />
           </div>
         )}
+
         <Routes>
           <Route path="/" element={<Navigate to="/home" replace />} />
 

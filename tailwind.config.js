@@ -1,154 +1,122 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-    "./public/index.html",
-    "./components/**/*.{js,jsx,ts,tsx}",
-    "./pages/**/*.{js,jsx,ts,tsx}",
+    './src/**/*.{js,jsx,ts,tsx}',
+    './public/index.html',
+    './components/**/*.{js,jsx,ts,tsx}',
+    './pages/**/*.{js,jsx,ts,tsx}',
   ],
   theme: {
     extend: {
-      colors: {
-        primary: {
-          50: "#f0fdf4",
-          100: "#dcfce7",
-          200: "#bbf7d0",
-          300: "#86efac",
-          400: "#4ade80",
-          500: "#22c55e",
-          600: "#16a34a",
-          700: "#15803d",
-          800: "#166534",
-          900: "#14532d",
-          950: "#052e16",
-        },
-        emerald: {
-          50: "#ecfdf5",
-          100: "#d1fae5",
-          200: "#a7f3d0",
-          300: "#6ee7b7",
-          400: "#34d399",
-          500: "#10b981",
-          600: "#059669",
-          700: "#047857",
-          800: "#065f46",
-          900: "#064e3b",
-          950: "#022c22",
-        },
-        earth: {
-          50: "#f8f4f0",
-          100: "#f0e6d6",
-          200: "#e0ccad",
-          300: "#cfb180",
-          400: "#c19556",
-          500: "#a67c52",
-          600: "#8b6914",
-          700: "#6b5110",
-          800: "#4a3a0e",
-          900: "#2d240a",
-        },
-        brown: {
-          50: "#fdf8f6",
-          100: "#f2e8e5",
-          200: "#eaddd7",
-          300: "#e0cec7",
-          400: "#d2bab0",
-          500: "#bfa094",
-          600: "#a18072",
-          700: "#977669",
-          800: "#846358",
-          900: "#43302b",
-        },
-        success: {
-          50: "#ecfdf5",
-          100: "#d1fae5",
-          200: "#a7f3d0",
-          300: "#6ee7b7",
-          400: "#34d399",
-          500: "#10b981",
-          600: "#059669",
-          700: "#047857",
-          800: "#065f46",
-          900: "#064e3b",
-        },
-        warning: {
-          50: "#fffbeb",
-          100: "#fef3c7",
-          200: "#fde68a",
-          300: "#fcd34d",
-          400: "#fbbf24",
-          500: "#f59e0b",
-          600: "#d97706",
-          700: "#b45309",
-          800: "#92400e",
-          900: "#78350f",
-        },
-        error: {
-          50: "#fef2f2",
-          100: "#fee2e2",
-          200: "#fecaca",
-          300: "#fca5a5",
-          400: "#f87171",
-          500: "#ef4444",
-          600: "#dc2626",
-          700: "#b91c1c",
-          800: "#991b1b",
-          900: "#7f1d1d",
-        },
-        neutral: {
-          50: "#fafafa",
-          100: "#f5f5f5",
-          200: "#e5e5e5",
-          300: "#d4d4d4",
-          400: "#a3a3a3",
-          500: "#737373",
-          600: "#525252",
-          700: "#404040",
-          800: "#262626",
-          900: "#171717",
-        },
-      },
       fontFamily: {
-        sans: [
-          "Inter",
-          "system-ui",
-          "-apple-system",
-          "Segoe UI",
-          "Roboto",
-          "Arial",
-          "sans-serif",
-        ],
-        serif: ["Georgia", "Cambria", "Times New Roman", "Times", "serif"],
-        mono: ["Fira Code", "Consolas", "Monaco", "Courier New", "monospace"],
-        eco: ["Nunito", "Poppins", "Inter", "system-ui", "sans-serif"],
+        sans: ['Inter', 'sans-serif'], // or 'poppins', etc.
+      },
+      colors: {
+        // ✅ Primary Green Theme
+        primary: {
+          DEFAULT: '#16a34a', // green-600
+          50: '#f0fdf4',
+          100: '#dcfce7',
+          200: '#bbf7d0',
+          300: '#86efac',
+          400: '#4ade80',
+          500: '#22c55e',
+          600: '#16a34a',
+          700: '#15803d',
+          800: '#166534',
+          900: '#14532d',
+        },
+
+        // ✅ Secondary Accent: Indigo (Optional)
+        secondary: {
+          DEFAULT: '#4f46e5', // indigo-600
+          50: '#eef2ff',
+          100: '#e0e7ff',
+          200: '#c7d2fe',
+          300: '#a5b4fc',
+          400: '#818cf8',
+          500: '#6366f1',
+          600: '#4f46e5',
+          700: '#4338ca',
+          800: '#3730a3',
+          900: '#312e81',
+        },
+
+        // ✅ Gray Palette (UI + background)
+        gray: {
+          DEFAULT: '#6b7280',
+          50: '#f9fafb',
+          100: '#f3f4f6',
+          200: '#e5e7eb',
+          300: '#d1d5db',
+          400: '#9ca3af',
+          500: '#6b7280',
+          600: '#4b5563',
+          700: '#374151',
+          800: '#1f2937',
+          900: '#111827',
+        },
+
+        // ✅ White Variants for Light Mode
+        white: {
+          DEFAULT: '#ffffff',
+          50: '#ffffff',
+          100: '#fdfdfd',
+          200: '#fbfbfb',
+          300: '#f9f9f9',
+          400: '#f7f7f7',
+          500: '#f5f5f5',
+          600: '#f3f3f3',
+          700: '#f1f1f1',
+          800: '#efefef',
+          900: '#ededed',
+        },
+
+        // ✅ Custom semantic theme colors
+        surface: {
+          light: '#ffffff', // card/light bg
+          dark: '#1f2937', // gray-800
+        },
+        text: {
+          light: '#1f2937', // gray-800
+          dark: '#f3f4f6', // gray-100
+          mutedLight: '#6b7280', // gray-500
+          mutedDark: '#9ca3af', // gray-400
+        },
+
+        // ✅ Status Colors
+        success: '#16a34a', // green-600
+        warning: '#f59e0b', // amber-500
+        error: '#dc2626', // red-600
+      },
+
+      boxShadow: {
+        'eco-card':
+          '0 4px 6px -1px rgb(22 163 74 / 0.1), 0 2px 4px -2px rgb(22 163 74 / 0.1)',
+        'eco-hover':
+          '0 20px 25px -5px rgb(22 163 74 / 0.15), 0 8px 10px -6px rgb(22 163 74 / 0.15)',
       },
       borderRadius: {
-        organic: "30% 70% 70% 30% / 30% 30% 70% 70%",
-      },
-      boxShadow: {
-        "eco-card":
-          "0 4px 6px -1px rgb(34 197 94 / 0.1), 0 2px 4px -2px rgb(34 197 94 / 0.1)",
-        "eco-hover":
-          "0 20px 25px -5px rgb(34 197 94 / 0.1), 0 8px 10px -6px rgb(34 197 94 / 0.1)",
+        organic: '30% 70% 70% 30% / 30% 30% 70% 70%',
       },
     },
   },
   plugins: [
-    require("@tailwindcss/forms")({ strategy: "class" }),
-    require("@tailwindcss/typography"),
-    require("@tailwindcss/aspect-ratio"),
+    require('@tailwindcss/forms')({ strategy: 'class' }),
+    require('@tailwindcss/typography'),
+    require('@tailwindcss/aspect-ratio'),
     // Optional: Your custom utility plugin
     function ({ addUtilities }) {
       const newUtilities = {
-        ".eco-button": {
-          backgroundColor: "#16a34a",
-          color: "white",
-          padding: "0.75rem 1.5rem",
-          borderRadius: "0.5rem",
-          fontWeight: "600",
+        '.eco-button': {
+          backgroundColor: '#16a34a',
+          color: 'white',
+          padding: '0.75rem 1.5rem',
+          borderRadius: '0.5rem',
+          fontWeight: '600',
         },
       };
-      addUtilities(newUtilities, ["responsive", "hover"]);
+      addUtilities(newUtilities, ['responsive', 'hover']);
     },
   ],
 };

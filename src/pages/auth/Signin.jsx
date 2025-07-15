@@ -1,17 +1,17 @@
-import React, { useState } from "react";
-import { User, Lock, Eye, EyeOff, ChevronLeft } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import emeraldRight from "../../assets/emeraldRight.jpg";
+import React, { useState } from 'react';
+import { User, Lock, Eye, EyeOff, ChevronLeft } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import emeraldRight from '../../assets/emeraldRight.jpg';
 
 const LoginPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const isUser = location.pathname.includes("/vendor") ? false : true;
+  const isUser = location.pathname.includes('/vendor') ? false : true;
 
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
-    email: "",
-    password: "",
+    email: '',
+    password: '',
     remember: false,
   });
 
@@ -19,20 +19,20 @@ const LoginPage = () => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Login data:", formData);
+    console.log('Login data:', formData);
   };
 
   const toggleUserType = (userType) => {
-    if (userType === "user" && !isUser) {
-      navigate("/signin");
-    } else if (userType === "vendor" && isUser) {
-      navigate("/vendor/signin");
+    if (userType === 'user' && !isUser) {
+      navigate('/signin');
+    } else if (userType === 'vendor' && isUser) {
+      navigate('/vendor/signin');
     }
   };
 
@@ -47,21 +47,21 @@ const LoginPage = () => {
         {/* User/Vendor Toggle */}
         <div className="flex items-center mb-8">
           <button
-            onClick={() => toggleUserType("user")}
+            onClick={() => toggleUserType('user')}
             className={`flex-1 py-3 font-semibold rounded-t-lg ${
               isUser
-                ? "bg-white text-green-700 border-b-2 border-green-600"
-                : "bg-green-100 text-green-800 hover:bg-green-200"
+                ? 'bg-white text-green-700 border-b-2 border-green-600'
+                : 'bg-green-100 text-green-800 hover:bg-green-200'
             }`}
           >
             User {isUser && <User className="h-5 w-5 inline ml-2" />}
           </button>
           <button
-            onClick={() => toggleUserType("vendor")}
+            onClick={() => toggleUserType('vendor')}
             className={`flex-1 py-3 font-semibold rounded-t-lg ${
               !isUser
-                ? "bg-white text-green-700 border-b-2 border-green-600"
-                : "bg-green-100 text-green-800 hover:bg-green-200"
+                ? 'bg-white text-green-700 border-b-2 border-green-600'
+                : 'bg-green-100 text-green-800 hover:bg-green-200'
             }`}
           >
             Vendor {!isUser && <User className="h-5 w-5 inline ml-2" />}
@@ -76,7 +76,7 @@ const LoginPage = () => {
                 Welcome Back!
               </h2>
               <p className="text-gray-600">
-                Sign in to your {isUser ? "user" : "vendor"} account to continue
+                Sign in to your {isUser ? 'user' : 'vendor'} account to continue
               </p>
             </div>
 
@@ -119,7 +119,7 @@ const LoginPage = () => {
                   <input
                     id="password"
                     name="password"
-                    type={showPassword ? "text" : "password"}
+                    type={showPassword ? 'text' : 'password'}
                     value={formData.password}
                     onChange={handleChange}
                     className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
@@ -158,7 +158,7 @@ const LoginPage = () => {
                   </label>
                 </div>
                 <Link
-                  to={isUser ? "/forgot-password" : "/vendor/forgot-password"}
+                  to={isUser ? '/forgot-password' : '/vendor/forgot-password'}
                   className="text-sm text-green-600 hover:text-green-500"
                 >
                   Forgot password?
@@ -176,9 +176,9 @@ const LoginPage = () => {
 
             <div className="mt-6 text-center">
               <p className="text-gray-600">
-                Don't have an account?{" "}
+                Don't have an account?{' '}
                 <Link
-                  to={isUser ? "/signup" : "/vendor/signup"}
+                  to={isUser ? '/signup' : '/vendor/signup'}
                   className="text-green-600 font-semibold hover:text-green-500"
                 >
                   Sign up

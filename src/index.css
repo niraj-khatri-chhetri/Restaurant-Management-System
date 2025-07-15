@@ -52,7 +52,7 @@
   }
 }
 
-* {
+/* * {
   box-sizing: border-box;
 }
 
@@ -66,14 +66,20 @@ body {
   min-height: 100vh;
   background-color: var(--color-bg);
   color: var(--color-text);
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
   background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
   transition: all 0.3s ease;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: 'Nunito', 'Inter', system-ui, sans-serif;
   font-weight: 600;
   line-height: 1.2;
@@ -81,9 +87,18 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-heading);
 }
 
-h1 { font-size: 2.5rem; font-weight: 700; }
-h2 { font-size: 2rem; font-weight: 600; }
-h3 { font-size: 1.5rem; font-weight: 600; }
+h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+h2 {
+  font-size: 2rem;
+  font-weight: 600;
+}
+h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
 
 p {
   margin-bottom: 1rem;
@@ -149,7 +164,9 @@ button:disabled {
   transform: none;
 }
 
-input, textarea, select {
+input,
+textarea,
+select {
   border-radius: 0.5rem;
   border: 1px solid var(--color-input-border);
   padding: 0.75rem 1rem;
@@ -160,7 +177,9 @@ input, textarea, select {
   transition: all 0.2s ease;
 }
 
-input:focus, textarea:focus, select:focus {
+input:focus,
+textarea:focus,
+select:focus {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
@@ -189,30 +208,41 @@ input:focus, textarea:focus, select:focus {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-emerald));
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--color-emerald)
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .bg-pattern {
-  background-image:
-    radial-gradient(circle at 25% 25%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+  background-image: radial-gradient(
+      circle at 25% 25%,
+      rgba(34, 197, 94, 0.1) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 75% 75%,
+      rgba(16, 185, 129, 0.1) 0%,
+      transparent 50%
+    );
 }
 
-/* High contrast mode */
 @media (prefers-contrast: high) {
   button {
     border: 2px solid var(--color-primary-dark);
   }
 
-  input, textarea, select {
+  input,
+  textarea,
+  select {
     border-width: 2px;
   }
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
@@ -225,7 +255,6 @@ input:focus, textarea:focus, select:focus {
   }
 }
 
-/* Print mode */
 @media print {
   * {
     color: black !important;
@@ -240,4 +269,4 @@ input:focus, textarea:focus, select:focus {
   .no-print {
     display: none !important;
   }
-}
+} */
