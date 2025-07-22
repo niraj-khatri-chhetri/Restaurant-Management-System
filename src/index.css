@@ -7,9 +7,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light mode (default) */
 :root {
-  /* Primary palette */
   --color-primary: #22c55e;
   --color-primary-hover: #16a34a;
   --color-primary-dark: #15803d;
@@ -19,7 +17,6 @@
   --color-warning: #f59e0b;
   --color-error: #ef4444;
 
-  /* Neutral grays */
   --color-bg: #fafafa;
   --color-text: #262626;
   --color-heading: #171717;
@@ -32,7 +29,6 @@
   --color-selection-text: #14532d;
 }
 
-/* Dark mode overrides */
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #171717;
@@ -45,10 +41,6 @@
     --color-scrollbar-thumb-hover: #22c55e;
     --color-selection-bg: #4ade80;
     --color-selection-text: #052e16;
-  }
-
-  body {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
   }
 }
 
@@ -270,3 +262,5 @@ select:focus {
     display: none !important;
   }
 } */
+
+

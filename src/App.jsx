@@ -8,6 +8,14 @@ import Signup from './pages/auth/Signup.jsx';
 import Product from './pages/product/Product.jsx';
 import axios from 'axios';
 import LoadingScreen from './components/Loading.jsx';
+import Otp from './pages/Otp/Otp.tsx';
+import OtpVerification from './pages/Otp/Verification.tsx';
+
+const DashboardLayout = React.lazy(() =>
+  import('./layout/DashboardLayout.tsx')
+);
+
+const Stepper = React.lazy(() => import('./components/Multi-step/index.tsx'));
 
 // Axios configuration
 axios.defaults.withCredentials = true;
@@ -112,6 +120,12 @@ const App = () => {
           <Route path="/vendor/signin" element={<Signin isUser={false} />} />
           <Route path="/vendor/signup" element={<Signup isUser={false} />} />
           <Route path="/products" element={<Product />} />
+          <Route path="/otp" element={<Otp />} />
+          <Route path="/otp-verification" element={<OtpVerification />} />
+          {/* DASHBOARD LAYOUT */}
+
+          <Route element={<DashboardLayout />} path="/dashboard"></Route>
+          <Route element={<Stepper />} path="/dashboard/vendor"></Route>
         </Routes>
       </BrowserRouter>
     </div>

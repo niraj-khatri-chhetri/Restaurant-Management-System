@@ -1,12 +1,29 @@
 import React, { useState } from 'react';
-import { User, Lock, Eye, EyeOff, ChevronLeft } from 'lucide-react';
+import {
+  User,
+  Lock,
+  Eye,
+  EyeOff,
+  ChevronLeft,
+  ShoppingBag,
+} from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import emeraldRight from '../../assets/emeraldRight.jpg';
+
+import ToggleLinkButton from '../../components/Button/ToggleLinkButton';
+import Input from '../../components/Input';
+
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
+import { useSigninMutation } from '../../store/vendor/auth';
+import Toast from '../../components/Toast/Toast';
 
 const LoginPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isUser = location.pathname.includes('/vendor') ? false : true;
+
+  const [signin, { isLoading }] = useSigninMutation();
 
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -15,57 +32,88 @@ const LoginPage = () => {
     remember: false,
   });
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
-  };
+  const validationSchema = Yup.object({
+    username: Yup.string().required('Username is required'),
+    password: Yup.string().min(6).required('Password is required'),
+  });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log('Login data:', formData);
-  };
+  const formik = useFormik({
+    enableReinitialize: true,
 
-  const toggleUserType = (userType) => {
-    if (userType === 'user' && !isUser) {
-      navigate('/signin');
-    } else if (userType === 'vendor' && isUser) {
-      navigate('/vendor/signin');
-    }
-  };
+    initialValues: {
+      username: '',
+      password: '',
+      remember: false,
+    },
+    validationSchema,
+    onSubmit: async (values, { resetForm }) => {
+      console.log('🚀 ~ onSubmit: ~ values:', values);
+      try {
+        const result = await signin(values).unwrap();
+        console.log('🚀 ~ onSubmit: ~ result:', result);
+
+        Toast.success({ message: 'Signed in successfully' });
+      } catch (error) {
+        console.log('🚀 ~ onSubmit: ~ error:', error);
+        Toast.error({
+          message: error?.data?.message || 'Something went wrong',
+        });
+      }
+    },
+  });
+
+  const { handleSubmit, handleChange, values, errors, setFieldValue } = formik;
+
+  // const handleChange = (e) => {
+  //   const { name, value, type, checked } = e.target;
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     [name]: type === 'checkbox' ? checked : value,
+  //   }));
+  // };
+
+  // const handleSubmit = (e) => {
+  //   e.preventDefault();
+  //   console.log('Login data:', formData);
+  // };
+
+  // const toggleUserType = (userType) => {
+  //   if (userType === 'user' && !isUser) {
+  //     navigate('/signin');
+  //   } else if (userType === 'vendor' && isUser) {
+  //     navigate('/vendor/signin');
+  //   }
+  // };
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center bg-cover bg-center"
+      className="relative min-h-screen flex items-center justify-center bg-cover bg-center"
       style={{
         backgroundImage: `url(${emeraldRight})`,
       }}
     >
-      <div className="w-full max-w-md mx-4">
+      <div className="absolute inset-0 bg-black/50 z-10"></div>
+
+      <div className="relative z-20 w-full max-w-md mx-4">
         {/* User/Vendor Toggle */}
-        <div className="flex items-center mb-8">
-          <button
-            onClick={() => toggleUserType('user')}
-            className={`flex-1 py-3 font-semibold rounded-t-lg ${
-              isUser
-                ? 'bg-white text-green-700 border-b-2 border-green-600'
-                : 'bg-green-100 text-green-800 hover:bg-green-200'
-            }`}
+        <div className="flex items-center mb-4">
+          <div
+            className="flex w-full max-w-md border border-green-600
+          rounded-full overflow-hidden"
           >
-            User {isUser && <User className="h-5 w-5 inline ml-2" />}
-          </button>
-          <button
-            onClick={() => toggleUserType('vendor')}
-            className={`flex-1 py-3 font-semibold rounded-t-lg ${
-              !isUser
-                ? 'bg-white text-green-700 border-b-2 border-green-600'
-                : 'bg-green-100 text-green-800 hover:bg-green-200'
-            }`}
-          >
-            Vendor {!isUser && <User className="h-5 w-5 inline ml-2" />}
-          </button>
+            <ToggleLinkButton
+              to="/signin"
+              isActive={isUser}
+              label="User"
+              icon={<User className="h-5 w-5" />}
+            />
+            <ToggleLinkButton
+              to="/vendor/signin"
+              isActive={!isUser}
+              label="Vendor"
+              icon={<ShoppingBag className="h-5 w-5" />}
+            />
+          </div>
         </div>
 
         {/* Login Card */}
@@ -81,64 +129,31 @@ const LoginPage = () => {
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 text-sm font-medium mb-2"
-                  htmlFor="email"
-                >
-                  Email Address
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <User className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                    placeholder="your@email.com"
-                    required
-                  />
-                </div>
-              </div>
+              <Input
+                id="username"
+                name="username"
+                type="text"
+                label="Username"
+                onChange={handleChange}
+                placeholder="Enter your username"
+                value={values.username}
+                formik={formik}
+                icon={<User className="h-5 w-5 text-gray-400" />}
+                isRequired={true}
+              />
 
-              <div className="mb-4">
-                <label
-                  className="block text-gray-700 text-sm font-medium mb-2"
-                  htmlFor="password"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={formData.password}
-                    onChange={handleChange}
-                    className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                    placeholder="••••••••"
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-gray-400" />
-                    ) : (
-                      <Eye className="h-5 w-5 text-gray-400" />
-                    )}
-                  </button>
-                </div>
-              </div>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                label="Password"
+                onChange={handleChange}
+                placeholder="Create password"
+                value={values.password}
+                formik={formik}
+                icon={<User className="h-5 w-5 text-gray-400" />}
+                isRequired={true}
+              />
 
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center">
@@ -167,7 +182,9 @@ const LoginPage = () => {
 
               <button
                 type="submit"
-                className="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center justify-center"
+                className={`${
+                  isLoading ? 'opacity-70' : ''
+                } w-full bg-green-600 text-white py-3 px-4 rounded-full font-semibold hover:bg-green-700 transition-colors flex items-center justify-center`}
               >
                 Sign In
                 <ChevronLeft className="h-5 w-5 ml-2 transform rotate-180" />

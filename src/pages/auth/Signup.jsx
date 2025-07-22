@@ -11,25 +11,28 @@ import {
   Store,
   ScrollText,
 } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import emeraldLeft from '../../assets/emeraldLeft.jpg';
 
 import Input from '../../components/Input';
 import Row from '../../components/Wrapper/Row';
+import Toast from '../../components/Toast/Toast';
+import Spinner from '../../components/Loader/Spinner';
 
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 
+import { useCreateVendorMutation } from '../../store/vendor/auth';
+
 const SignupPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isUser, setIsUser] = useState(true);
-  // const [formData, setFormData] = useState({
-  //   name: '',
-  //   email: '',
-  //   password: '',
-  //   shopName: '',
-  //   confirmPassword: '',
-  // });
+  console.log('🚀 ~ SignupPage ~ isUser:', isUser);
+  const [createVendor, { isLoading, isSuccess, isError, error }] =
+    useCreateVendorMutation();
+  console.log('🚀 ~ SignupPage ~ isLoading:', isLoading);
+
+  const navigate = useNavigate();
 
   const location = useLocation();
 
@@ -39,32 +42,23 @@ const SignupPage = () => {
     setIsUser(!isVendorRoute);
   }, [location.pathname]);
 
-  // const handleChange = (e) => {
-  //   const { name, value } = e.target;
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     [name]: value,
-  //   }));
-  // };
-
-  // const handleSubmit = (e) => {
-  //   e.preventDefault();
-  //   console.log('Signup data:', formData);
-  // };
-
   const validationSchema = Yup.object({
-    name: Yup.string().required('Name is required'),
+    firstname: Yup.string().required('First name is required'),
+    lastname: Yup.string().required('Last name is required'),
+    username: Yup.string().required('Username is required'),
+    phone_number: Yup.string().required('Phone number is required'),
     email: Yup.string().email('Invalid email').required('Email is required'),
-    password: Yup.string()
-      .min(6, 'Min 6 characters')
-      .required('Password is required'),
+    business_name: Yup.string().required('Business name is required'),
+    password: Yup.string().min(6).required('Password is required'),
     confirmPassword: Yup.string()
       .oneOf([Yup.ref('password'), null], 'Passwords must match')
       .required('Confirm your password'),
-    shopName: Yup.string().required('Shop name is required'),
+    business_license: Yup.string().required('Business license is required'),
   });
 
   const formik = useFormik({
+    enableReinitialize: true,
+
     initialValues: {
       firstname: '',
       lastname: '',
@@ -77,49 +71,43 @@ const SignupPage = () => {
       password: '',
       confirmPassword: '',
 
-      user_type: '',
+      user_type: !isUser ? 'vendor' : 'user',
 
       business_license: '',
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
       console.log('🚀 ~ onSubmit: ~ values:', values);
+      try {
+        const dataToPass = {
+          email: values?.email,
+          phone_number: values?.phone_number,
+        };
+        // const result = await createVendor(values).unwrap();
+        // console.log("🚀 ~ onSubmit: ~ result:", result)
+        resetForm();
+        Toast.success('Registered successfully');
+        navigate('/otp', { state: dataToPass });
+      } catch (error) {
+        Toast.error('Something went wrong');
+      }
     },
   });
 
-  const { handleSubmit, handleChange, values } = formik;
+  const { handleSubmit, handleChange, values, errors } = formik;
+  console.log('🚀 ~ SignupPage ~ errors:', errors);
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center bg-cover bg-center"
+      className="min-h-screen flex items-center justify-center bg-cover bg-center relative"
       style={{
         backgroundImage: `url(${emeraldLeft})`,
       }}
     >
-      <div className="w-full max-w-2xl mx-4">
+      <div className="absolute inset-0 bg-black/50 z-10"></div>
+
+      <div className="relative z-20 w-full max-w-2xl mx-4">
         {/* User/Vendor Toggle */}
-        {/* <div className="flex items-center mb-4">
-          <Link
-            to="/signup"
-            className={`flex-1 py-3 font-semibold rounded-t-lg text-center ${
-              isUser
-                ? 'bg-white text-green-700 border-b-2 border-green-600'
-                : 'bg-green-100 text-green-800 hover:bg-green-200'
-            }`}
-          >
-            User {isUser && <User className="h-5 w-5 inline ml-2" />}
-          </Link>
-          <Link
-            to="/vendor/signup"
-            className={`flex-1 py-3 font-semibold rounded-t-lg text-center ${
-              !isUser
-                ? 'bg-white text-green-700 border-b-2 border-green-600'
-                : 'bg-green-100 text-green-800 hover:bg-green-200'
-            }`}
-          >
-            Vendor {!isUser && <ShoppingBag className="h-5 w-5 inline ml-2" />}
-          </Link>
-        </div> */}
 
         <div className="flex items-center justify-center mb-4 mt-4">
           <div className="flex w-full max-w-md border border-green-600 rounded-full overflow-hidden">
@@ -205,7 +193,7 @@ const SignupPage = () => {
                 />
                 <Input
                   id="phone_number"
-                  name="name"
+                  name="phone_number"
                   type="text"
                   label="Phone number"
                   onChange={handleChange}
@@ -325,9 +313,15 @@ const SignupPage = () => {
 
               <button
                 type="submit"
-                className="w-full bg-primary text-white py-3 px-4 rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center justify-center mt-8"
+                className={`${
+                  isLoading ? 'opacity-70' : ''
+                } w-full bg-primary text-white py-3 px-4 rounded-full font-semibold hover:bg-green-700 transition-colors flex items-center justify-center mt-2`}
               >
-                Create Account
+                {isLoading ? (
+                  <Spinner text="Creating Account.." />
+                ) : (
+                  <span>Create Account</span>
+                )}
                 <ChevronLeft className="h-5 w-5 ml-2 transform rotate-180" />
               </button>
             </form>

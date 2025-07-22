@@ -1,5 +1,7 @@
 import { api } from '../api/api';
 
+import { api as url } from '../../constants/enpoint';
+
 const extendedApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getUsers: builder.query({
@@ -8,8 +10,56 @@ const extendedApi = api.injectEndpoints({
     getUserById: builder.query({
       query: (id) => `users/${id}`,
     }),
+
+    createVendor: builder.mutation({
+      query: (vendorData) => ({
+        url: url.vendor.create,
+        method: 'POST',
+        body: vendorData,
+      }),
+
+      invalidatesTags: ['vendor'],
+    }),
+
+    //SIGNIN
+    signin: builder.mutation({
+      query: (signinData) => ({
+        url: url.vendor.signin,
+        method: 'POST',
+        body: signinData,
+      }),
+    }),
+
+    //REQUEST OTP
+    requestOtp: builder.mutation({
+      query: (otpData) => ({
+        url: url.vendor.requestOtp,
+        method: 'POST',
+        body: otpData,
+      }),
+
+      invalidatesTags: ['vendor'],
+    }),
+
+    //VERIFY OTP
+    verifyOtp: builder.mutation({
+      query: (otpData) => ({
+        url: url.vendor.verifyOtp,
+        method: 'POST',
+        body: otpData,
+      }),
+    }),
   }),
   overrideExisting: false,
 });
 
-export const { useGetUsersQuery, useGetUserByIdQuery } = extendedApi;
+export const {
+  useGetUsersQuery,
+  useGetUserByIdQuery,
+
+  useCreateVendorMutation,
+  useSigninMutation,
+
+  useRequestOtpMutation,
+  useVerifyOtpMutation,
+} = extendedApi;
