@@ -3,6 +3,13 @@ import { Outlet } from 'react-router';
 
 import AppHeader from './AppHeader';
 import AppSidebar from './AppSidebar';
+import clsx from 'clsx';
+import { theme } from '../constants/theme';
+
+const outletContainerClasses = clsx(
+  `${theme.padding.outletMd} ${theme.padding.outletSm}`,
+  'mx-auto'
+);
 
 const LayoutContent: React.FC = () => {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
@@ -23,7 +30,7 @@ const LayoutContent: React.FC = () => {
       >
         <AppHeader />
 
-        <div className="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
+        <div className={outletContainerClasses}>
           <Outlet />
         </div>
       </div>

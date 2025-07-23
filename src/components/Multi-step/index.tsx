@@ -35,16 +35,31 @@ const Stepper: React.FC = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="max-w-2xl mx-auto p-6 border mt-6 rounded-md shadow-sm">
+      {/* Stepper Header */}
+      <div className="flex items-center justify-between relative mb-10">
         {steps.map((step, index) => (
-          <div key={index} className="flex flex-col items-center w-full">
+          <div
+            key={index}
+            className="flex-1 flex flex-col items-center relative"
+          >
+            {/* Line Connector - except after last step */}
+            {index < steps.length - 1 && (
+              <div
+                className={clsx(
+                  'absolute top-5 left-1/2 h-1 w-full -translate-y-1/2 z-0',
+                  isCompleted(index) ? 'bg-green-500' : 'bg-gray-300'
+                )}
+              />
+            )}
+
+            {/* Step Icon */}
             <div
               className={clsx(
-                'flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all duration-300',
+                'z-10 flex items-center justify-center w-10 h-10 rounded-full border-2 bg-white transition-all duration-300',
                 isCompleted(index) &&
                   'bg-green-500 text-white border-green-500',
-                isActive(index) && 'border-blue-500 text-blue-500',
+                isActive(index) && 'border-primary-600 text-primary-600',
                 !isCompleted(index) &&
                   !isActive(index) &&
                   'border-gray-300 text-gray-400'
@@ -58,16 +73,17 @@ const Stepper: React.FC = () => {
                 <Circle className="w-5 h-5" />
               )}
             </div>
+
             <span className="text-sm mt-2 text-center">{step.title}</span>
           </div>
         ))}
       </div>
 
-      <div className="p-6 border rounded shadow-sm min-h-[150px] bg-white">
-        {steps[currentStep].content}
-      </div>
+      {/* Step Content */}
+      <div className="mt-6">{steps[currentStep].content}</div>
 
-      <div className="flex justify-between mt-6">
+      {/* Navigation Buttons */}
+      <div className="flex justify-between mt-8">
         <button
           onClick={goBack}
           disabled={currentStep === 0}
@@ -87,7 +103,7 @@ const Stepper: React.FC = () => {
             'px-4 py-2 rounded font-medium transition',
             currentStep === steps.length - 1
               ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-              : 'bg-blue-600 hover:bg-blue-700 text-white'
+              : 'bg-primary-600 hover:bg-primary-700 text-white'
           )}
         >
           Next

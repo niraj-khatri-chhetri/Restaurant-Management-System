@@ -15,7 +15,7 @@ const DashboardLayout = React.lazy(() =>
   import('./layout/DashboardLayout.tsx')
 );
 
-const Stepper = React.lazy(() => import('./components/Multi-step/index.tsx'));
+const VendorStepper = React.lazy(() => import('./pages/auth/vendor/index.tsx'));
 
 // Axios configuration
 axios.defaults.withCredentials = true;
@@ -124,8 +124,9 @@ const App = () => {
           <Route path="/otp-verification" element={<OtpVerification />} />
           {/* DASHBOARD LAYOUT */}
 
-          <Route element={<DashboardLayout />} path="/dashboard"></Route>
-          <Route element={<Stepper />} path="/dashboard/vendor"></Route>
+          <Route element={<DashboardLayout />} path="/dashboard">
+            <Route element={<VendorStepper />} path="/dashboard/vendor" />
+          </Route>
         </Routes>
       </BrowserRouter>
     </div>

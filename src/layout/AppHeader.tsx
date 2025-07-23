@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Sun, Moon, Menu, X } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 // Header classes
 const headerClasses = clsx(
@@ -8,9 +9,9 @@ const headerClasses = clsx(
   'sticky top-0 z-50',
   'shadow-sm',
   'bg-white-300',
-  'border-b'
+  'border-b dark:border-b',
 
-  // 'dark:bg-gray-800 dark:border-gray-700 border-gray-200'
+  'dark:bg-gray-800 dark:border-gray-700 border-gray-200'
 );
 
 // Header container classes
@@ -25,9 +26,9 @@ const headerItemOne = clsx(
   'w-full',
   'flex items-center justify-between lg:justify-start gap-4',
   'border-b',
-  'px-4 py-3 lg:px-0 lg:py-4'
+  'px-4 py-3 lg:px-0 lg:py-4',
 
-  // "border-gray-200 dark:border-gray-700"
+  "border-gray-200 dark:border-gray-700"
 );
 
 // Header item two (theme toggle section)
@@ -45,9 +46,9 @@ const sidebarButtonClasses = clsx(
   'text-gray-500',
   'border  lg:border-2',
   'rounded-lg',
-  'transition-all hover:border-primary-500 dark:hover:border-primary-400'
+  'transition-all hover:border-primary-500 dark:hover:border-primary-400',
 
-  // 'border-gray-200 dark:border-gray-600'
+  'border-gray-200 dark:border-gray-600'
 );
 
 // Theme toggle button classes
@@ -70,37 +71,14 @@ const themeSliderClasses = clsx(
 );
 
 const AppHeader = () => {
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return (
-        localStorage.getItem('theme') === 'dark' ||
-        (!localStorage.getItem('theme') &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches)
-      );
-    }
-    return false;
-  });
-
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  console.log("🚀 ~ AppHeader ~ isSidebarOpen:", isSidebarOpen)
-
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [isDark]);
-
-  const toggleTheme = () => {
-    setIsDark((prev) => !prev);
-  };
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
+
+  const { toggleTheme, theme } = useTheme();
+  const isLight = theme === 'light';
 
   return (
     <header className={headerClasses}>
@@ -124,16 +102,16 @@ const AppHeader = () => {
             onClick={toggleTheme}
             className={themeButtonClasses}
             aria-label={
-              isDark ? 'Switch to light theme' : 'Switch to dark theme'
+              !isLight ? 'Switch to light theme' : 'Switch to dark theme'
             }
           >
             <span
               className={clsx(
                 themeSliderClasses,
-                isDark ? 'translate-x-8' : 'translate-x-0'
+                !isLight ? 'translate-x-8' : 'translate-x-0'
               )}
             >
-              {isDark ? (
+              {!isLight ? (
                 <Moon className="w-4 h-4 text-gray-800" />
               ) : (
                 <Sun className="w-4 h-4 text-primary-500" />

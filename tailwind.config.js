@@ -6,6 +6,8 @@ module.exports = {
     './components/**/*.{js,jsx,ts,tsx}',
     './pages/**/*.{js,jsx,ts,tsx}',
   ],
+
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {

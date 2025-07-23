@@ -7,7 +7,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* :root {
   --color-primary: #22c55e;
   --color-primary-hover: #16a34a;
   --color-primary-dark: #15803d;
@@ -27,9 +27,9 @@
   --color-scrollbar-thumb-hover: #22c55e;
   --color-selection-bg: #bbf7d0;
   --color-selection-text: #14532d;
-}
+} */
 
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #171717;
     --color-text: #e5e5e5;
@@ -42,9 +42,18 @@
     --color-selection-bg: #4ade80;
     --color-selection-text: #052e16;
   }
+} */
+
+* {
+  box-sizing: border-box;
 }
 
-/* * {
+html {
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* 
+* {
   box-sizing: border-box;
 }
 
@@ -262,5 +271,3 @@ select:focus {
     display: none !important;
   }
 } */
-
-
