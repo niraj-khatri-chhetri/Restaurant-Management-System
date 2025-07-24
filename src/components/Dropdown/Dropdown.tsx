@@ -1,0 +1,81 @@
+import {  ChevronDown } from 'lucide-react';
+import React from 'react';
+
+interface DropdownOption {
+  _id: string;
+  label: string;
+  [key: string]: any; // Optional: if options may contain other props
+}
+
+interface DropdownProps {
+  label?: string;
+  selectedItem?: DropdownOption | null;
+  formData?: Record<string, any>;
+  data: DropdownOption[];
+  isOpen?: boolean;
+  onClick: () => void;
+  errors?: string;
+  handleSelect: (item: DropdownOption) => void;
+  isRequired?: boolean;
+  icon?: React.ReactNode;
+}
+
+const Dropdown: React.FC<DropdownProps> = ({
+  label = 'Select an item',
+  selectedItem = null,
+  formData = {},
+  data = [],
+  isOpen = false,
+  onClick,
+  errors = '',
+  handleSelect,
+  isRequired = false,
+  icon = false,
+}) => {
+  return (
+    <div className="w-full max-w-md mb-4">
+      <div className="flex items-center">
+        {icon && (
+          <span className="mr-2 mb-2 text-gray-500 font-medium">{icon}</span>
+        )}
+
+        <label className="block text-md mb-2 text-slate-700 font-medium">
+          {label}
+        </label>
+
+        {isRequired && (
+          <span className="text-red-700 text-base font-medium ml-2">*</span>
+        )}
+      </div>
+      <div className="relative inline-block text-left w-full border rounded-md">
+        <button
+          type="button"
+          className="flex justify-between items-center w-full px-3 py-2 bg-white text-gray-900 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+          onClick={onClick}
+        >
+          {selectedItem ? selectedItem.label : label}
+          <ChevronDown className="w-5 h-5" />
+        </button>
+        {isOpen && (
+          <ul className="absolute w-full bg-white border border-gray-300 rounded-bl-md rounded-br-md shadow-lg z-10">
+            {data.map((item) => (
+              <div
+                key={item._id}
+                className="px-4 py-3 cursor-pointer hover:bg-gray-100 transition-colors border-b"
+                onClick={() => handleSelect(item)}
+              >
+                {item.label}
+              </div>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* {isRequired && errors && (
+        <p className="text-red-500 text-sm mt-1 text-left">{errors}</p>
+      )} */}
+    </div>
+  );
+};
+
+export default Dropdown;

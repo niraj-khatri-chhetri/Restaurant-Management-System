@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Sun, Moon, Menu, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { theme } from '../constants/theme';
 
 // Header classes
 const headerClasses = clsx(
@@ -9,9 +10,9 @@ const headerClasses = clsx(
   'sticky top-0 z-50',
   'shadow-sm',
   'bg-white-300',
-  'border-b dark:border-b',
+  'border-b',
 
-  'dark:bg-gray-800 dark:border-gray-700 border-gray-200'
+  `${theme.background.dark.primary} dark:border-gray-800 border-gray-200`
 );
 
 // Header container classes
@@ -25,10 +26,7 @@ const headerContainerClasses = clsx(
 const headerItemOne = clsx(
   'w-full',
   'flex items-center justify-between lg:justify-start gap-4',
-  'border-b',
-  'px-4 py-3 lg:px-0 lg:py-4',
-
-  "border-gray-200 dark:border-gray-700"
+  'px-4 py-3 lg:px-0 lg:py-4'
 );
 
 // Header item two (theme toggle section)
@@ -71,7 +69,7 @@ const themeSliderClasses = clsx(
 );
 
 const AppHeader = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
@@ -101,9 +99,9 @@ const AppHeader = () => {
           <button
             onClick={toggleTheme}
             className={themeButtonClasses}
-            aria-label={
-              !isLight ? 'Switch to light theme' : 'Switch to dark theme'
-            }
+            // aria-label={
+            //   !isLight ? 'Switch to light theme' : 'Switch to dark theme'
+            // }
           >
             <span
               className={clsx(

@@ -14,7 +14,8 @@ interface SidebarProps {
 
 const sidebarClasses = clsx(
   'fixed top-0 left-0 flex flex-col h-screen',
-  `${theme.spacing.sidebarWidth} bg-white-300 dark:bg-gray-800 text-gray-900 border-r-2 border-gray-200 dark:border-r-2 dark:border-gray-700 shadow-sm`,
+  `${theme.spacing.sidebarWidth} ${theme.background.white} ${theme.background.dark.primary}`,
+  `text-gray-900 border-r dark:border-r border-gray-200 dark:border-gray-800 shadow-sm`,
   'transition-all duration-300 ease-in-out z-50',
   'lg:translate-x-0 px-5',
   {

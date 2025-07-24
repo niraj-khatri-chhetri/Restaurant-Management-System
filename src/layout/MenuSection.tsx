@@ -20,13 +20,12 @@ const linkClasses = (currentPath: string, item: NavItem) =>
     'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium',
     'transition-colors duration-200',
     {
-      'bg-primary-100 text-primary-600 dark:bg-primary-100 dark:text-primary-600': currentPath === item.path,
-      
-      'text-gray-700 hover:bg-gray-100 hover:text-primary-600':
-        currentPath !== item.path,
-    },
+      'bg-primary-100 text-primary-600 dark:bg-primary-100 dark:text-primary-600':
+        currentPath === item.path,
 
-    'dark:text-white-500'
+      'text-gray-700 dark:text-white-500 hover:bg-gray-100 dark:hover:bg-primary-200 hover:text-primary-600 dark:hover:text-primary':
+        currentPath !== item.path,
+    }
   );
 
 const MenuSection: FC<MenuSectionProps> = ({ section, currentPath }) => {
