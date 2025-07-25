@@ -6,7 +6,7 @@ interface ButtonProps {
   text: string;
   loading?: boolean;
   className?: string;
-  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onClick?: () => void;
   type?: 'button' | 'submit' | 'reset';
   icon?: React.ReactNode;
   variant?: 'primary' | 'secondary' | 'outline' | 'danger';

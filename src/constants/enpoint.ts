@@ -21,5 +21,7 @@ export const api = {
     verifyOtp: `${baseUrl}/auth/user/verifyotp`,
 
     signin: `${baseUrl}/auth/user/signin`,
+
+    updateLocations: `${baseUrl}/vendor/location/update`,
   },
 };

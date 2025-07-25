@@ -49,6 +49,17 @@ const extendedApi = api.injectEndpoints({
         body: otpData,
       }),
     }),
+
+    //UPDATE LOCATIONS
+    updateLocations: builder.mutation({
+      query: (locationData) => ({
+        url: url.vendor.updateLocations,
+        method: 'PUT',
+        body: locationData,
+      }),
+
+      invalidatesTags: ['vendor'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -62,4 +73,6 @@ export const {
 
   useRequestOtpMutation,
   useVerifyOtpMutation,
+
+  useUpdateLocationsMutation,
 } = extendedApi;

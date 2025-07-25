@@ -10,7 +10,7 @@ type InputSize = 'sm' | 'md' | 'lg';
 interface InputProps {
   placeholder?: string;
   label?: string;
-  type: 'text' | 'email' | 'password' | 'number' | 'file' | 'textarea';
+  type: 'text' | 'email' | 'password' | 'number' | 'file' | 'textarea' | 'time';
   name: string;
   id: string;
   icon?: React.ReactNode;
@@ -21,6 +21,8 @@ interface InputProps {
   formik: FormikProps<FormValues>;
   className?: string;
   size?: InputSize;
+
+  errorMessage?: string;
 }
 
 const InputField: React.FC<InputProps> = ({
@@ -37,16 +39,18 @@ const InputField: React.FC<InputProps> = ({
   isRequired = false,
   className = '',
   size,
+
+  errorMessage = '',
 }) => {
   const { errors, touched, handleBlur } = formik;
-  const showError = touched[name] && errors[name];
+  // const showError = touched[name] && errors[name];
 
   const baseInputClasses =
     'w-full py-2 px-3 border border-slate-300 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary sm:text-sm';
 
   const inputPadding = icon ? 'pl-10' : 'pl-3';
 
-  const errorClass = showError ? 'border-red-500 ring-red-500' : '';
+  const errorClass = errorMessage ? 'border-red-500 ring-red-500' : '';
 
   const labelClasses = 'block text-md mb-2 text-slate-700 font-medium';
 
@@ -104,8 +108,11 @@ const InputField: React.FC<InputProps> = ({
         </div>
       )}
 
-      {showError && typeof errors[name] === 'string' && (
+      {/* {showError && typeof errors[name] === 'string' && (
         <p className="text-red-500 text-sm mt-1">{errors[name]}</p>
+      )} */}
+      {errorMessage && (
+        <p className="text-red-500 text-sm mt-1">{errorMessage}</p>
       )}
     </div>
   );
