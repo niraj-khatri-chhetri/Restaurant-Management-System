@@ -13,6 +13,7 @@ interface ButtonProps {
   size?: 'sm' | 'md' | 'lg';
   rounded?: 'none' | 'sm' | 'md' | 'lg' | 'full';
   disabled?: boolean;
+  iconPosition?: 'left' | 'right';
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -26,6 +27,7 @@ const Button: React.FC<ButtonProps> = ({
   size = 'md',
   rounded = 'md',
   disabled = false,
+  iconPosition = 'right',
 }) => {
   const baseClasses =
     'inline-flex items-center justify-center font-semibold transition-colors focus:outline-none';
@@ -71,8 +73,13 @@ const Button: React.FC<ButtonProps> = ({
         <Spinner />
       ) : (
         <>
+          {icon && iconPosition === 'left' && (
+            <span className="mr-2">{icon}</span>
+          )}
           <span>{text}</span>
-          {icon && <span className="ml-2">{icon}</span>}
+          {icon && iconPosition === 'right' && (
+            <span className="ml-2">{icon}</span>
+          )}
         </>
       )}
     </button>

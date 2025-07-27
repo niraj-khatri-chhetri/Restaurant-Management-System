@@ -8,9 +8,9 @@ import { theme } from '../constants/theme';
 const headerClasses = clsx(
   'w-full',
   'sticky top-0 z-50',
-  'shadow-sm',
-  'bg-white-300',
-  'border-b',
+  // 'shadow-sm',
+  `${theme.background.white}`,
+  `border-b ${theme.border.white} ${theme.border.dark}`,
 
   `${theme.background.dark.primary} dark:border-gray-800 border-gray-200`
 );

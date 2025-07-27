@@ -1,4 +1,4 @@
-import {  ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import React from 'react';
 
 interface DropdownOption {
@@ -39,7 +39,7 @@ const Dropdown: React.FC<DropdownProps> = ({
           <span className="mr-2 mb-2 text-gray-500 font-medium">{icon}</span>
         )}
 
-        <label className="block text-md mb-2 text-slate-700 font-medium">
+        <label className="block text-md mb-2 text-slate-700 dark:text-white font-medium">
           {label}
         </label>
 
@@ -47,10 +47,10 @@ const Dropdown: React.FC<DropdownProps> = ({
           <span className="text-red-700 text-base font-medium ml-2">*</span>
         )}
       </div>
-      <div className="relative inline-block text-left w-full border rounded-md">
+      <div className="relative inline-block text-left w-full border dark:border-gray-700 rounded-md">
         <button
           type="button"
-          className="flex justify-between items-center w-full px-3 py-2 bg-white text-gray-900 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="flex justify-between items-center w-full px-3 py-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
           onClick={onClick}
         >
           {selectedItem ? selectedItem.label : label}

@@ -9,7 +9,8 @@ import { theme } from '../constants/theme';
 const outletContainerClasses = clsx(
   `${theme.padding.outletMd} ${theme.padding.outletSm}`,
   `${theme.background.dark.primary}`,
-  'mx-auto'
+  'mx-auto',
+  'bg-gray-100'
 );
 
 const LayoutContent: React.FC = () => {

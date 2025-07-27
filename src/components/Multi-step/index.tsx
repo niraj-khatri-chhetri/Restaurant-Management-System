@@ -3,6 +3,7 @@ import { CheckCircle, Circle, CircleDot } from 'lucide-react';
 import clsx from 'clsx';
 import { theme } from '../../constants/theme';
 import { useStepper } from './useStepper';
+import { useStepperContext } from '../../context/StepperContext';
 
 type Step = {
   title: string;
@@ -14,16 +15,15 @@ interface SterpperProps {
 }
 
 const Stepper: React.FC<SterpperProps> = ({ steps }) => {
-  const { currentStep, isCompleted, isActive, goNext, goBack } = useStepper(
-    steps.length
-  );
+  const { currentStep, isCompleted, isActive, goNext, goBack } =
+    useStepperContext();
 
   return (
     <div
-      className={`max-w-full mx-auto p-4 ${theme.background.dark.secondary} border  mt-6 rounded-md`}
+      className={`max-w-full mx-auto p-4  `}
     >
       {/* Stepper Header */}
-      <div className="flex items-center justify-between relative mb-10">
+      <div className="flex items-center justify-between relative">
         {steps.map((step, index) => (
           <div
             key={index}
@@ -34,7 +34,7 @@ const Stepper: React.FC<SterpperProps> = ({ steps }) => {
               <div
                 className={clsx(
                   'absolute top-5 left-1/2 h-1 w-full -translate-y-1/2 z-0',
-                  isCompleted(index) ? 'bg-green-500' : 'bg-gray-300'
+                  isCompleted(index) ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-700'
                 )}
               />
             )}
@@ -42,13 +42,13 @@ const Stepper: React.FC<SterpperProps> = ({ steps }) => {
             {/* Step Icon */}
             <div
               className={clsx(
-                'z-10 flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all duration-300',
+                'z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all duration-300 shadow-md',
 
                 !isCompleted(index) &&
                   !isActive(index) &&
-                  'border-gray-300 text-gray-400 bg-white',
+                  `border-gray-300 dark:border-gray-400 text-gray-400 bg-white dark:bg-slate-700`,
                 isActive(index) &&
-                  'border-primary-600 text-primary-600 bg-white',
+                  'border-primary-600 text-primary-600 bg-white dark:bg-slate-700',
                 isCompleted(index) &&
                   'bg-green-500 text-white border-green-500 '
               )}
@@ -75,7 +75,7 @@ const Stepper: React.FC<SterpperProps> = ({ steps }) => {
       </div> */}
 
       {/* Navigation Buttons */}
-      <div className="flex justify-between mt-8">
+      {/* <div className="flex justify-between mt-8">
         <button
           onClick={goBack}
           disabled={currentStep === 0}
@@ -100,7 +100,7 @@ const Stepper: React.FC<SterpperProps> = ({ steps }) => {
         >
           Next
         </button>
-      </div>
+      </div> */}
     </div>
   );
 };

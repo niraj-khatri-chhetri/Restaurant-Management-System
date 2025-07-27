@@ -5,11 +5,11 @@ export const theme = {
 
   padding: {
     outletSm: 'p-2',
-    outletMd: 'md:p-4',
+    outletMd: 'md:px-6 md:py-4',
   },
 
   background: {
-    white: 'bg-white-300',
+    white: 'bg-white-200',
     dark: {
       primary: 'dark:bg-gray-900',
       secondary: 'dark:bg-white/[0.03]',
@@ -17,7 +17,7 @@ export const theme = {
   },
 
   border: {
-    white: 'bg-gray-200',
-    dark: 'bg-gray-800',
+    white: 'border-gray-200',
+    dark: 'dark:border-gray-700',
   },
 };
