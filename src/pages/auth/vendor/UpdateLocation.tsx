@@ -82,7 +82,7 @@ const UpdateLocation: React.FC = () => {
         },
       ],
     },
-    // validationSchema,
+    validationSchema,
     onSubmit: async (values, { resetForm }) => {
       console.log('🚀 ~ onSubmit: ~ values:', values);
       try {

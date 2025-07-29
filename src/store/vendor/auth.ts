@@ -2,6 +2,8 @@ import { api } from '../api/api';
 
 import { api as url } from '../../constants/enpoint';
 
+import { createFormData } from '../../utils/helpers';
+
 const extendedApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getUsers: builder.query({
@@ -60,6 +62,20 @@ const extendedApi = api.injectEndpoints({
 
       invalidatesTags: ['vendor'],
     }),
+
+    //VERIFICATION DOCUMENTS
+    updateDocuments: builder.mutation({
+      query: (documentData) => {
+        console.log('🚀 ~ documentData:', documentData);
+        const formData = createFormData(documentData);
+        return {
+          url: url.vendor.updateDocuments,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['vendor'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -75,4 +91,5 @@ export const {
   useVerifyOtpMutation,
 
   useUpdateLocationsMutation,
+  useUpdateDocumentsMutation,
 } = extendedApi;

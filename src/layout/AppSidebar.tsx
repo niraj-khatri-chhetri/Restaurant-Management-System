@@ -6,23 +6,30 @@ import MenuSection from './MenuSection';
 
 import clsx from 'clsx';
 import { theme } from '../constants/theme';
+import { useSidebar } from '../context/SidebarContext';
 
 interface SidebarProps {
   logoLight: string;
   logoDark: string;
 }
 
-const sidebarClasses = clsx(
-  'fixed top-0 left-0 flex flex-col h-screen',
-  `${theme.spacing.sidebarWidth} ${theme.background.white} ${theme.background.dark.primary}`,
-  `text-gray-900 border-r ${theme.border.white} ${theme.border.dark} shadow-sm`,
-  'transition-all duration-300 ease-in-out z-50',
-  'lg:translate-x-0 px-5',
-  {
-    'mt-16': true,
-    'lg:mt-0': true,
-  }
-);
+const sidebarClasses = (isExpanded: boolean) =>
+  clsx(
+    'fixed top-0 left-0 flex flex-col h-screen',
+    `${theme.background.white} ${theme.background.dark.primary}`,
+    `text-gray-900 border-r ${theme.border.white} ${theme.border.dark} shadow-sm`,
+    'transition-all duration-300 ease-in-out z-50',
+    'lg:translate-x-0 px-5',
+    {
+      'mt-16': true,
+      'lg:mt-0': true,
+    },
+
+    {
+      [theme.spacing.sidebarWidth]: isExpanded,
+      'w-[90px]': !isExpanded,
+    }
+  );
 
 const LogoContainerClasses = clsx(
   'py-8 flex lg:justify-center border-gray-200'
@@ -31,8 +38,11 @@ const LogoContainerClasses = clsx(
 const Sidebar: FC<SidebarProps> = ({ logoLight, logoDark }) => {
   const location = useLocation();
 
+  const { isExpanded } = useSidebar();
+  console.log('🚀 ~ Sidebar ~ isExpanded:', isExpanded);
+
   return (
-    <aside className={sidebarClasses}>
+    <aside className={sidebarClasses(isExpanded)}>
       {/* Logo Section */}
       <div className={LogoContainerClasses}>
         <Link to="/dashboard/vendor">

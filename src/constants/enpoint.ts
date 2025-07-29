@@ -1,3 +1,5 @@
+import { update } from 'lodash';
+
 const apiVersion = 'v1';
 const baseUrl = `/api/${apiVersion}`;
 
@@ -23,5 +25,6 @@ export const api = {
     signin: `${baseUrl}/auth/user/signin`,
 
     updateLocations: `${baseUrl}/vendor/location/update`,
+    updateDocuments: `${baseUrl}/vendor/verification/update`,
   },
 };

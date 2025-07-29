@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { Sun, Moon, Menu, X } from 'lucide-react';
+import { Sun, Moon, PanelRightOpen, PanelRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { theme } from '../constants/theme';
+import { useSidebar } from '../context/SidebarContext';
 
 // Header classes
 const headerClasses = clsx(
@@ -71,8 +72,15 @@ const themeSliderClasses = clsx(
 const AppHeader = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
-  const toggleSidebar = () => {
-    setIsSidebarOpen((prev) => !prev);
+  const { isMobileOpen, isExpanded, toggleSidebar, toggleMobileSidebar } =
+    useSidebar();
+
+  const handleToggle = () => {
+    if (window.innerWidth >= 1024) {
+      toggleSidebar();
+    } else {
+      toggleMobileSidebar();
+    }
   };
 
   const { toggleTheme, theme } = useTheme();
@@ -84,13 +92,19 @@ const AppHeader = () => {
         <div className={headerItemOne}>
           <button
             className={sidebarButtonClasses}
-            onClick={toggleSidebar}
+            onClick={handleToggle}
             aria-label={isSidebarOpen ? 'Close sidebar' : 'Open sidebar'}
           >
-            {isSidebarOpen ? (
+            {/* {isSidebarOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
             ) : (
               <Menu className="w-5 h-5" aria-hidden="true" />
+            )} */}
+
+            {!isExpanded ? (
+              <PanelRightOpen className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <PanelRight className="w-5 h-5" aria-hidden="true" />
             )}
           </button>
         </div>
