@@ -66,7 +66,6 @@ const extendedApi = api.injectEndpoints({
     //VERIFICATION DOCUMENTS
     updateDocuments: builder.mutation({
       query: (documentData) => {
-        console.log('🚀 ~ documentData:', documentData);
         const formData = createFormData(documentData);
         return {
           url: url.vendor.updateDocuments,
@@ -77,6 +76,7 @@ const extendedApi = api.injectEndpoints({
       invalidatesTags: ['vendor'],
     }),
   }),
+
   overrideExisting: false,
 });
 

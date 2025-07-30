@@ -6,6 +6,7 @@ import clsx from 'clsx';
 
 import { NavItem } from '../constants/navConfig';
 import { useSidebar } from '../context/SidebarContext';
+import { MoreHorizontal } from 'lucide-react';
 
 interface MenuSectionProps {
   section: NavSection;
@@ -44,7 +45,9 @@ const MenuSection: FC<MenuSectionProps> = ({ section, currentPath }) => {
   return (
     <div className="mb-6">
       {/* Section Header */}
-      <h2 className={sectionHeaderClasses}>{section.section}</h2>
+      <h2 className={sectionHeaderClasses}>
+        {isExpanded ? section.section : <MoreHorizontal className="size-6" />}
+      </h2>
 
       {/* Menu Items */}
       <ul className="flex flex-col gap-1">

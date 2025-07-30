@@ -44,8 +44,7 @@ const UpdateLocation: React.FC = () => {
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
     null
   );
-
-  const { goNext } = useStepperContext();
+  const { goNext, updateFormData, STORAGE_KEY } = useStepperContext();
 
   const toggleDropdown = (index: number) => {
     setOpenDropdownIndex((prev) => (prev === index ? null : index));
@@ -66,33 +65,46 @@ const UpdateLocation: React.FC = () => {
     ),
   });
 
+  //localstorage code
+  const vendorLocationsString = sessionStorage.getItem(STORAGE_KEY);
+  const vendorLocationsFromStorage = vendorLocationsString
+    ? JSON.parse(vendorLocationsString)?.vendorLocations
+    : [];
+
   const formik = useFormik<FormikValues>({
     enableReinitialize: true,
     initialValues: {
       user_id: '6874b0726841953b532fa5a5',
-      vendor_locations: [
-        {
-          location_name: '',
-          address: '',
-          latitude: null,
-          longitude: null,
-          weekdays: '',
-          start_time: '',
-          end_time: '',
-        },
-      ],
+      vendor_locations:
+        vendorLocationsFromStorage.length > 0
+          ? vendorLocationsFromStorage
+          : [
+              {
+                location_name: '',
+                address: '',
+                latitude: null,
+                longitude: null,
+                weekdays: '',
+                start_time: '',
+                end_time: '',
+              },
+            ],
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
       console.log('🚀 ~ onSubmit: ~ values:', values);
       try {
         const result = await updateLocations(values).unwrap();
-        console.log('Locations updated successfully:', result);
+        let objectToStore = {};
         Toast.success({
           message: 'Locations updated successfully!',
           position: 'top-center',
         });
         goNext();
+
+        objectToStore['vendorLocations'] = result?.data?.vendor_locations;
+
+        updateFormData(objectToStore);
       } catch (error) {
         console.error('Error updating locations:', error);
         Toast.error({

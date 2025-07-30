@@ -20,57 +20,54 @@ const UpdateDocuments = () => {
     pan_certificate: Yup.mixed().required('Required'),
     business_registration: Yup.mixed().required('Required'),
 
-    // vat_certificate: Yup.mixed().required('Required'),
+    vat_certificate: Yup.mixed().required('Required'),
 
-    // owner_nid_front: Yup.mixed().required('Required'),
-    // owner_nid_back: Yup.mixed().required('Required'),
-    // bank_cheque_copy: Yup.mixed().required('Required'),
-    // ward_authorized_letter: Yup.mixed().required('Required'),
+    owner_nid_front: Yup.mixed().required('Required'),
+    owner_nid_back: Yup.mixed().required('Required'),
+    bank_cheque_copy: Yup.mixed().required('Required'),
+    ward_authorized_letter: Yup.mixed().required('Required'),
   });
 
   const formik = useFormik<FormikValues>({
     initialValues: {
       user_id: '6874b0726841953b532fa5a5',
-      // business_name: 'Code Inspire Pvt Ltd',
-      vendor: {
-        business_license: 'LIC-123456',
-        tax_id: 'TAX-123456',
-        business_registration: '',
-        pan_certificate: '',
-        // vat_certificate: '',
-        // owner_nid_front: '',
-        // owner_nid_back: '',
-        // bank_cheque_copy: '',
-        // ward_authorized_letter: '',
-      },
+
+      business_license: 'LIC-123456',
+      business_name: 'LIC-123456',
+      tax_id: 'TAX-987654',
+      business_registration: '',
+      vat_certificate: '',
+      owner_nid_front: '',
+      owner_nid_back: '',
+      bank_cheque_copy: '',
+      ward_authorized_letter: '',
+      pan_certificate: '',
     },
     validationSchema,
     onSubmit: async (values) => {
-      console.log('🚀 ~ UpdateDocuments ~ values:', values);
       try {
         const result = await updateDocuments(values).unwrap();
-        console.log('🚀 ~ UpdateDocuments ~ result:', result);
         Toast.success({ message: 'Documents updated successfully!' });
-        // Proceed to the next step after successful update
         goNext();
       } catch (error) {
-        Toast.error({ message: 'Failed to update documents.' });
         console.error('Error updating documents:', error);
+        Toast.error({
+          message: 'Failed to update documents. Please try again.',
+        });
       }
     },
   });
 
   const { handleSubmit, setFieldValue, errors, values, touched } = formik;
-  console.log('🚀 ~ UpdateDocuments ~ values:', values);
 
   const documentFields = [
-    { id: 'vendor.business_registration', label: 'Business Registration' },
-    { id: 'vendor.vat_certificate', label: 'VAT Certificate' },
-    { id: 'vendor.owner_nid_front', label: "Owner's NID Front" },
-    { id: 'vendor.owner_nid_back', label: "Owner's NID Back" },
-    { id: 'vendor.bank_cheque_copy', label: 'Bank Cheque Copy' },
-    { id: 'vendor.ward_authorized_letter', label: 'Ward Authorized Letter' },
-    { id: 'vendor.pan_certificate', label: 'PAN Certificate' },
+    { id: 'business_registration', label: 'Business Registration' },
+    { id: 'vat_certificate', label: 'VAT Certificate' },
+    { id: 'owner_nid_front', label: "Owner's NID Front" },
+    { id: 'owner_nid_back', label: "Owner's NID Back" },
+    { id: 'bank_cheque_copy', label: 'Bank Cheque Copy' },
+    { id: 'ward_authorized_letter', label: 'Ward Authorized Letter' },
+    { id: 'pan_certificate', label: 'PAN Certificate' },
   ];
 
   return (

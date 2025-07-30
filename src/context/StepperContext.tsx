@@ -7,6 +7,9 @@ interface StepperContextType {
   goNext: () => void;
   goBack: () => void;
   reset: () => void;
+  formData: FormData;
+  updateFormData: (newData: Partial<FormData>) => void;
+  STORAGE_KEY: string;
 }
 
 const StepperContext = createContext<StepperContextType | undefined>(undefined);
@@ -21,6 +24,20 @@ export const StepperProvider: React.FC<StepperProviderProps> = ({
   children,
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
+  const STORAGE_KEY = 'multiStepFormData';
+
+  const [formData, setFormData] = useState<FormData>(() => {
+    const stored = sessionStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : {};
+  });
+
+  const updateFormData = (newData: Partial<FormData>) => {
+    setFormData((prev) => {
+      const updated = { ...prev, ...newData };
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  };
 
   const isCompleted = (index: number) => index < currentStep;
   const isActive = (index: number) => index === currentStep;
@@ -37,15 +54,22 @@ export const StepperProvider: React.FC<StepperProviderProps> = ({
     }
   };
 
-  const reset = () => setCurrentStep(0);
+  const reset = () => {
+    setCurrentStep(0);
+    setFormData({});
+    sessionStorage.removeItem(STORAGE_KEY);
+  };
 
   const value: StepperContextType = {
     currentStep,
+    formData,
+    updateFormData,
     isCompleted,
     isActive,
     goNext,
     goBack,
     reset,
+    STORAGE_KEY,
   };
 
   return (

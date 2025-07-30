@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { Sun, Moon, PanelRightOpen, PanelRight } from 'lucide-react';
+import { Sun, Moon, PanelRightOpen, PanelRight, Menu, X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { theme } from '../constants/theme';
 import { useSidebar } from '../context/SidebarContext';
+import UserDropdown from '../components/Header/UserDropdown';
 
 // Header classes
 const headerClasses = clsx(
@@ -18,7 +19,7 @@ const headerClasses = clsx(
 
 // Header container classes
 const headerContainerClasses = clsx(
-  'flex flex-col lg:flex-row',
+  'flex',
   'justify-between items-center',
   'lg:px-6'
 );
@@ -33,14 +34,14 @@ const headerItemOne = clsx(
 // Header item two (theme toggle section)
 const headerItemTwo = clsx(
   'w-full',
-  'flex items-center justify-between lg:justify-end gap-4',
+  'flex items-center justify-center lg:justify-end gap-4',
   'px-4 py-3 lg:px-0',
   'lg:shadow-none shadow-sm'
 );
 
 // Sidebar toggle button classes
 const sidebarButtonClasses = clsx(
-  'flex items-center justify-center',
+  'hidden lg:flex items-center justify-center',
   'w-10 h-10 lg:w-11 lg:h-11',
   'text-gray-500',
   'border  lg:border-2',
@@ -69,20 +70,41 @@ const themeSliderClasses = clsx(
   'flex items-center justify-center'
 );
 
-const AppHeader = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-
-  const { isMobileOpen, isExpanded, toggleSidebar, toggleMobileSidebar } =
+const MenuButton = () => {
+  const { isExpanded, toggleSidebar, toggleMobileSidebar, isMobileOpen } =
     useSidebar();
 
-  const handleToggle = () => {
-    if (window.innerWidth >= 1024) {
-      toggleSidebar();
-    } else {
-      toggleMobileSidebar();
-    }
-  };
+  return (
+    <>
+      <button className={sidebarButtonClasses} onClick={() => toggleSidebar()}>
+        {!isExpanded ? (
+          <PanelRightOpen className="w-5 h-5" aria-hidden="true" />
+        ) : (
+          <PanelRight className="w-5 h-5" aria-hidden="true" />
+        )}
+      </button>
 
+      <button
+        className={clsx(
+          'lg:hidden', // Only show on mobile
+          'flex items-center justify-center w-10 h-10',
+          'text-gray-500 border rounded-lg',
+          'transition-all hover:border-primary-500 dark:hover:border-primary-400',
+          'border-gray-200 dark:border-gray-600'
+        )}
+        onClick={() => toggleMobileSidebar()}
+      >
+        {isMobileOpen ? (
+          <X className="w-5 h-5" aria-hidden="true" />
+        ) : (
+          <Menu className="w-5 h-5" aria-hidden="true" />
+        )}
+      </button>
+    </>
+  );
+};
+
+const AppHeader = () => {
   const { toggleTheme, theme } = useTheme();
   const isLight = theme === 'light';
 
@@ -90,23 +112,7 @@ const AppHeader = () => {
     <header className={headerClasses}>
       <div className={headerContainerClasses}>
         <div className={headerItemOne}>
-          <button
-            className={sidebarButtonClasses}
-            onClick={handleToggle}
-            aria-label={isSidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-          >
-            {/* {isSidebarOpen ? (
-              <X className="w-5 h-5" aria-hidden="true" />
-            ) : (
-              <Menu className="w-5 h-5" aria-hidden="true" />
-            )} */}
-
-            {!isExpanded ? (
-              <PanelRightOpen className="w-5 h-5" aria-hidden="true" />
-            ) : (
-              <PanelRight className="w-5 h-5" aria-hidden="true" />
-            )}
-          </button>
+          <MenuButton />
         </div>
 
         <div className={headerItemTwo}>
@@ -130,6 +136,8 @@ const AppHeader = () => {
               )}
             </span>
           </button>
+
+          <UserDropdown />
         </div>
       </div>
     </header>

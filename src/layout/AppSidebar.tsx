@@ -13,13 +13,15 @@ interface SidebarProps {
   logoDark: string;
 }
 
-const sidebarClasses = (isExpanded: boolean) =>
+const sidebarClasses = (isExpanded: boolean, isMobileOpen: boolean) =>
   clsx(
     'fixed top-0 left-0 flex flex-col h-screen',
     `${theme.background.white} ${theme.background.dark.primary}`,
     `text-gray-900 border-r ${theme.border.white} ${theme.border.dark} shadow-sm`,
     'transition-all duration-300 ease-in-out z-50',
     'lg:translate-x-0 px-5',
+
+    `${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}`,
     {
       'mt-16': true,
       'lg:mt-0': true,
@@ -28,7 +30,9 @@ const sidebarClasses = (isExpanded: boolean) =>
     {
       [theme.spacing.sidebarWidth]: isExpanded,
       'w-[90px]': !isExpanded,
-    }
+    },
+
+    {}
   );
 
 const LogoContainerClasses = clsx(
@@ -38,28 +42,38 @@ const LogoContainerClasses = clsx(
 const Sidebar: FC<SidebarProps> = ({ logoLight, logoDark }) => {
   const location = useLocation();
 
-  const { isExpanded } = useSidebar();
-  console.log('🚀 ~ Sidebar ~ isExpanded:', isExpanded);
+  const { isExpanded, isMobileOpen } = useSidebar();
 
   return (
-    <aside className={sidebarClasses(isExpanded)}>
+    <aside className={sidebarClasses(isExpanded, isMobileOpen)}>
       {/* Logo Section */}
       <div className={LogoContainerClasses}>
-        <Link to="/dashboard/vendor">
-          <img
-            className="hidden dark:block"
-            src={logoDark}
-            alt="Logo"
-            width={150}
-            height={40}
-          />
-          <img
-            className="block dark:hidden"
-            src={logoLight}
-            alt="Logo"
-            width={150}
-            height={40}
-          />
+        <Link to="/dashboard">
+          {isExpanded ? (
+            <>
+              <img
+                className="hidden dark:block"
+                src={logoDark}
+                alt="Logo"
+                width={150}
+                height={40}
+              />
+              <img
+                className="block dark:hidden"
+                src={logoLight}
+                alt="Logo"
+                width={150}
+                height={40}
+              />
+            </>
+          ) : (
+            <img
+              src="/images/logo/logo-icon.svg"
+              alt="Logo"
+              width={32}
+              height={32}
+            />
+          )}
         </Link>
       </div>
 

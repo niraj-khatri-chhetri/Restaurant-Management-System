@@ -18,7 +18,12 @@ import * as Yup from 'yup';
 import { useSigninMutation } from '../../store/vendor/auth';
 import Toast from '../../components/Toast/Toast';
 
+import { useDispatch, useSelector } from 'react-redux';
+
 const LoginPage = () => {
+  const vendor = useSelector((state) => state.vendor);
+  console.log('🚀 ~ LoginPage ~ vendor:', vendor);
+
   const location = useLocation();
   const navigate = useNavigate();
   const isUser = location.pathname.includes('/vendor') ? false : true;
@@ -52,7 +57,17 @@ const LoginPage = () => {
         const result = await signin(values).unwrap();
         console.log('🚀 ~ onSubmit: ~ result:', result);
 
-        Toast.success({ message: 'Signed in successfully' });
+        // Store user info in localStorage
+        localStorage.setItem('userInfo', JSON.stringify(result));
+
+        navigate('/dashboard/vendor');
+
+        setTimeout(() => {
+          Toast.success({
+            message: `Welcome back, ${result?.user?.username}!`,
+          });
+        }, 500);
+        resetForm();
       } catch (error) {
         console.log('🚀 ~ onSubmit: ~ error:', error);
         Toast.error({

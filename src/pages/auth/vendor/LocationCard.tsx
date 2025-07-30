@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Row from '../../../components/Wrapper/Row';
 import Input from '../../../components/Input';
 import Dropdown from '../../../components/Dropdown/Dropdown';
 import { Map, MapIcon, Home } from 'lucide-react';
+import GoogleMapModal from '../../../components/Map/GoogleMapModal';
 
 interface Props {
   index: number;
@@ -27,7 +28,8 @@ const LocationCard: React.FC<Props> = ({
   touchedObject,
   errorMsg,
 }) => {
-  const { handleChange, values } = formik;
+  const { handleChange, values, setFieldValue } = formik;
+  const [showMapModal, setShowMapModal] = useState(false);
 
   return (
     <div className="mb-4 border-b-2 dark:border-gray-800 pb-4">
@@ -96,6 +98,28 @@ const LocationCard: React.FC<Props> = ({
             errorMessage={touchedObject?.longitude && errorMsg?.longitude}
           />
         </Row>
+
+        <button
+          type="button"
+          onClick={() => setShowMapModal(true)}
+          className="text-primary-500 text-sm underline my-2"
+        >
+          Pick from Map
+        </button>
+
+        {showMapModal && (
+          <GoogleMapModal
+            defaultLat={parseFloat(location.latitude) || 27.7172}
+            defaultLng={parseFloat(location.longitude) || 85.324}
+            onClose={() => setShowMapModal(false)}
+            onSelect={(lat, lng) => {
+              console.log('🚀 ~ lng:', lng);
+              console.log('🚀 ~ lat:', lat);
+              setFieldValue(`vendor_locations[${index}].latitude`, lat);
+              setFieldValue(`vendor_locations[${index}].longitude`, lng);
+            }}
+          />
+        )}
       </section>
 
       <section className="mb-4">

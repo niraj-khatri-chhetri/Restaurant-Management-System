@@ -83,8 +83,8 @@ const SignupPage = () => {
           email: values?.email,
           phone_number: values?.phone_number,
         };
-        // const result = await createVendor(values).unwrap();
-        // console.log("🚀 ~ onSubmit: ~ result:", result)
+        const result = await createVendor(values).unwrap();
+        console.log('🚀 ~ onSubmit: ~ result:', result);
         resetForm();
         Toast.success('Registered successfully');
         navigate('/otp', { state: dataToPass });
@@ -285,18 +285,6 @@ const SignupPage = () => {
                   </div>
                 </div> */}
 
-                <Input
-                  id="business_license"
-                  name="business_license"
-                  type="text"
-                  label="Business License"
-                  onChange={handleChange}
-                  placeholder="Your business license"
-                  value={values.business_license}
-                  formik={formik}
-                  icon={<ScrollText className="h-5 w-5 text-gray-400" />}
-                  isRequired={true}
-                />
                 <Input
                   id="business_license"
                   name="business_license"

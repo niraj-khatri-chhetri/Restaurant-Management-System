@@ -3,6 +3,8 @@ import { Outlet } from 'react-router';
 
 import AppHeader from './AppHeader';
 import AppSidebar from './AppSidebar';
+import Backdrop from './Backdrop';
+
 import clsx from 'clsx';
 import { theme } from '../constants/theme';
 
@@ -23,6 +25,7 @@ const LayoutContent: React.FC = () => {
           logoLight="/images/logo/logo.svg"
           logoDark="/images/logo/logo-dark.svg"
         />
+        <Backdrop />
       </div>
 
       <div
