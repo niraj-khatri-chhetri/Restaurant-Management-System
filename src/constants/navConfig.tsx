@@ -7,13 +7,14 @@ import {
   Settings,
   BarChart,
   PieChart,
+  Layers,
 } from 'lucide-react';
 
 // Interface for navigation item
 export interface NavItem {
   name: string;
   path: string;
-  icon: ReactElement
+  icon: ReactElement;
 }
 
 // Interface for navigation section
@@ -36,6 +37,11 @@ const navItems: NavSection[] = [
         name: 'Vendor',
         path: '/dashboard/vendor',
         icon: <Users size={20} />,
+      },
+      {
+        name: 'Category',
+        path: '/dashboard/categories',
+        icon: <Layers size={20} />,
       },
       {
         name: 'Products',
@@ -71,7 +77,5 @@ const navItems: NavSection[] = [
     ],
   },
 ];
-
-
 
 export default navItems;

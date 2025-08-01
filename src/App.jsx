@@ -16,6 +16,9 @@ const DashboardLayout = React.lazy(() =>
 );
 
 const VendorStepper = React.lazy(() => import('./pages/auth/vendor/index.tsx'));
+const CreateCategory = React.lazy(() =>
+  import('./pages/Vendor/Product/CreateCategory.tsx')
+);
 
 // Axios configuration
 axios.defaults.withCredentials = true;
@@ -126,6 +129,7 @@ const App = () => {
 
           <Route element={<DashboardLayout />} path="/dashboard">
             <Route element={<VendorStepper />} path="/dashboard/vendor" />
+            <Route element={<CreateCategory />} path="/dashboard/categories" />
           </Route>
         </Routes>
       </BrowserRouter>

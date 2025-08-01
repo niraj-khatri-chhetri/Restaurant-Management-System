@@ -6,10 +6,14 @@ interface StepperContextType {
   isActive: (index: number) => boolean;
   goNext: () => void;
   goBack: () => void;
-  reset: () => void;
+  // reset: () => void;
   formData: FormData;
   updateFormData: (newData: Partial<FormData>) => void;
   STORAGE_KEY: string;
+
+  //Status of multistep form
+  status: boolean[];
+  updateStatus: (index: number, value: boolean) => void;
 }
 
 const StepperContext = createContext<StepperContextType | undefined>(undefined);
@@ -25,11 +29,30 @@ export const StepperProvider: React.FC<StepperProviderProps> = ({
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const STORAGE_KEY = 'multiStepFormData';
+  const STATUS_KEY = 'multiStepFormStatus';
 
+  //STORE form data in session storage
   const [formData, setFormData] = useState<FormData>(() => {
     const stored = sessionStorage.getItem(STORAGE_KEY);
     return stored ? JSON.parse(stored) : {};
   });
+
+  //STORE status in session storage
+  const [status, setStatus] = useState<boolean[]>(() => {
+    const storedStatus = sessionStorage.getItem(STATUS_KEY);
+    return storedStatus
+      ? JSON.parse(storedStatus)
+      : Array(totalSteps).fill(false);
+  });
+
+  const updateStatus = (index: number, value: boolean) => {
+    setStatus((prev) => {
+      const updated = [...prev];
+      updated[index] = value;
+      sessionStorage.setItem(STATUS_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  };
 
   const updateFormData = (newData: Partial<FormData>) => {
     setFormData((prev) => {
@@ -54,11 +77,11 @@ export const StepperProvider: React.FC<StepperProviderProps> = ({
     }
   };
 
-  const reset = () => {
-    setCurrentStep(0);
-    setFormData({});
-    sessionStorage.removeItem(STORAGE_KEY);
-  };
+  // const reset = () => {
+  //   setCurrentStep(0);
+  //   setFormData({});
+  //   sessionStorage.removeItem(STORAGE_KEY);
+  // };
 
   const value: StepperContextType = {
     currentStep,
@@ -68,8 +91,10 @@ export const StepperProvider: React.FC<StepperProviderProps> = ({
     isActive,
     goNext,
     goBack,
-    reset,
+    // reset,
     STORAGE_KEY,
+    status,
+    updateStatus,
   };
 
   return (

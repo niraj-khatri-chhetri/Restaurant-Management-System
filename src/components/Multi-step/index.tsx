@@ -15,13 +15,12 @@ interface SterpperProps {
 }
 
 const Stepper: React.FC<SterpperProps> = ({ steps }) => {
-  const { currentStep, isCompleted, isActive, goNext, goBack } =
+  const { currentStep, status, isCompleted, isActive, goNext, goBack } =
     useStepperContext();
+  console.log('🚀 ~ Stepper ~ status:', status);
 
   return (
-    <div
-      className={`max-w-full mx-auto p-4  `}
-    >
+    <div className={`max-w-full mx-auto p-4`}>
       {/* Stepper Header */}
       <div className="flex items-center justify-between relative">
         {steps.map((step, index) => (
@@ -34,7 +33,9 @@ const Stepper: React.FC<SterpperProps> = ({ steps }) => {
               <div
                 className={clsx(
                   'absolute top-5 left-1/2 h-1 w-full -translate-y-1/2 z-0',
-                  isCompleted(index) ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-700'
+                  isCompleted(index)
+                    ? 'bg-green-500'
+                    : 'bg-gray-300 dark:bg-gray-700'
                 )}
               />
             )}

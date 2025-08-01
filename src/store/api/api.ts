@@ -11,7 +11,7 @@ export const api = createApi({
       if (userInfoString) {
         try {
           const userInfo = JSON.parse(userInfoString);
-          accessToken = userInfo?.accessToken || null;
+          accessToken = userInfo?.access_token || null;
         } catch (err) {
           console.error('Failed to parse userInfo from localStorage:', err);
         }
@@ -24,6 +24,6 @@ export const api = createApi({
       return headers;
     },
   }),
-  tagTypes: ['vendor'],
+  tagTypes: ['vendor', 'vendor/product'],
   endpoints: () => ({}),
 });

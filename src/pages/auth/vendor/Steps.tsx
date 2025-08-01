@@ -22,7 +22,7 @@ const Steps = () => {
     <>
       <div className="min-h-screen">
         <div
-          className={`border ${theme.border.dark} rounded-md py-2 bg-white ${theme.background.dark.secondary} mb-3`}
+          className={`border ${theme.border.dark} rounded-lg py-2 bg-white-200 ${theme.background.dark.secondary} mb-3`}
         >
           <h1 className="text-2xl font-bold text-center dark:text-white-900 text-gray-700">
             Vendor Registration process

@@ -13,6 +13,7 @@ const headerClasses = clsx(
   // 'shadow-sm',
   `${theme.background.white}`,
   `border-b ${theme.border.white} ${theme.border.dark}`,
+  `shadow-sm`,
 
   `${theme.background.dark.primary} dark:border-gray-800 border-gray-200`
 );

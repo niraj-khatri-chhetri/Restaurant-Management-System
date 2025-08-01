@@ -1,5 +1,3 @@
-import { update } from 'lodash';
-
 const apiVersion = 'v1';
 const baseUrl = `/api/${apiVersion}`;
 
@@ -26,5 +24,8 @@ export const api = {
 
     updateLocations: `${baseUrl}/vendor/location/update`,
     updateDocuments: `${baseUrl}/vendor/verification/update`,
+
+    //Create category
+    createCategory: `${baseUrl}/category/create`,
   },
 };

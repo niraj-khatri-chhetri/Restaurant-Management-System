@@ -10,10 +10,9 @@ import Button from '../../../components/Button/Button';
 import Toast from '../../../components/Toast/Toast';
 import FormCardWrapper from '../../../components/Wrapper/FormCardWrapper';
 
-import { theme } from '../../../constants/theme';
-
 import { useUpdateLocationsMutation } from '../../../store/vendor/auth';
 import { useStepperContext } from '../../../context/StepperContext';
+import { handleApiRequest } from '../../../utils/apiHandlers';
 
 const weekdays = [
   { _id: 'monFri', label: 'Monday - Friday', value: 'Mon - Fri' },
@@ -44,7 +43,8 @@ const UpdateLocation: React.FC = () => {
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
     null
   );
-  const { goNext, updateFormData, STORAGE_KEY } = useStepperContext();
+  const { goNext, updateFormData, STORAGE_KEY, status, updateStatus } =
+    useStepperContext();
 
   const toggleDropdown = (index: number) => {
     setOpenDropdownIndex((prev) => (prev === index ? null : index));
@@ -92,17 +92,20 @@ const UpdateLocation: React.FC = () => {
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
-      console.log('🚀 ~ onSubmit: ~ values:', values);
       try {
         const result = await updateLocations(values).unwrap();
-        let objectToStore = {};
         Toast.success({
           message: 'Locations updated successfully!',
           position: 'top-center',
         });
         goNext();
 
-        objectToStore['vendorLocations'] = result?.data?.vendor_locations;
+        // ✅ Mark this step as completed in sessionStorage
+        updateStatus(0, true);
+
+        const objectToStore = {
+          vendorLocations: result?.data?.vendor_locations,
+        };
 
         updateFormData(objectToStore);
       } catch (error) {
@@ -118,7 +121,7 @@ const UpdateLocation: React.FC = () => {
   const { handleSubmit, handleChange, values, errors, touched, setFieldValue } =
     formik;
 
-  const handleMoreLocations = () => {
+  const addLocation = () => {
     setFieldValue('vendor_locations', [
       ...values.vendor_locations,
       {
@@ -169,7 +172,7 @@ const UpdateLocation: React.FC = () => {
               variant="secondary"
               size="md"
               rounded="full"
-              onClick={handleMoreLocations}
+              onClick={addLocation}
               className="mt-4"
               icon={<Plus className="w-4 h-4" />}
             />

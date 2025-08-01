@@ -34,9 +34,9 @@ const LocationCard: React.FC<Props> = ({
   return (
     <div className="mb-4 border-b-2 dark:border-gray-800 pb-4">
       <section className="mb-4">
-        <h2 className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+        <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
           Location - {index + 1}
-          <span className="text-red-500 italic ml-4">
+          <span className="text-red-400 border px-2 py-1 bg-red-50 rounded-md ml-4">
             All fields are mandatory
           </span>
         </h2>
@@ -123,9 +123,9 @@ const LocationCard: React.FC<Props> = ({
       </section>
 
       <section className="mb-4">
-        <h2 className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
-          Business operations
-          <span className="text-red-500 italic ml-4">
+        <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
+          Location - {index + 1}
+          <span className="text-red-400 border px-2 py-1 bg-red-50 rounded-md ml-4">
             All fields are mandatory
           </span>
         </h2>

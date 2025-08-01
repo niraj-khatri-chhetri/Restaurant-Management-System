@@ -4,7 +4,7 @@ export const theme = {
   },
 
   padding: {
-    outletSm: 'p-2',
+    outletSm: 'p-4',
     outletMd: 'md:px-6 md:py-4',
   },
 
