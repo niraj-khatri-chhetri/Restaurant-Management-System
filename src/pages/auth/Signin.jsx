@@ -21,21 +21,11 @@ import Toast from '../../components/Toast/Toast';
 import { useDispatch, useSelector } from 'react-redux';
 
 const LoginPage = () => {
-  const vendor = useSelector((state) => state.vendor);
-  console.log('🚀 ~ LoginPage ~ vendor:', vendor);
-
   const location = useLocation();
   const navigate = useNavigate();
   const isUser = location.pathname.includes('/vendor') ? false : true;
 
   const [signin, { isLoading }] = useSigninMutation();
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    remember: false,
-  });
 
   const validationSchema = Yup.object({
     username: Yup.string().required('Username is required'),
@@ -64,7 +54,7 @@ const LoginPage = () => {
 
         setTimeout(() => {
           Toast.success({
-            message: `Welcome back, ${result?.user?.username}!`,
+            message: `Welcome, ${result?.user?.username}!`,
           });
         }, 500);
         resetForm();
@@ -77,28 +67,7 @@ const LoginPage = () => {
     },
   });
 
-  const { handleSubmit, handleChange, values, errors, setFieldValue } = formik;
-
-  // const handleChange = (e) => {
-  //   const { name, value, type, checked } = e.target;
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     [name]: type === 'checkbox' ? checked : value,
-  //   }));
-  // };
-
-  // const handleSubmit = (e) => {
-  //   e.preventDefault();
-  //   console.log('Login data:', formData);
-  // };
-
-  // const toggleUserType = (userType) => {
-  //   if (userType === 'user' && !isUser) {
-  //     navigate('/signin');
-  //   } else if (userType === 'vendor' && isUser) {
-  //     navigate('/vendor/signin');
-  //   }
-  // };
+  const { handleSubmit, handleChange, values } = formik;
 
   return (
     <div
@@ -176,7 +145,7 @@ const LoginPage = () => {
                     id="remember"
                     name="remember"
                     type="checkbox"
-                    checked={formData.remember}
+                    checked={values.remember}
                     onChange={handleChange}
                     className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded"
                   />

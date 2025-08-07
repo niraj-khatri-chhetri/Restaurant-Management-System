@@ -71,7 +71,7 @@ const LocationCard: React.FC<Props> = ({
           />
         </Row>
         <Row column={2}>
-          <Input
+          {/* <Input
             id={`vendor_locations[${index}].latitude`}
             name={`vendor_locations[${index}].latitude`}
             type="number"
@@ -92,6 +92,42 @@ const LocationCard: React.FC<Props> = ({
             onChange={handleChange}
             placeholder="The longitude"
             value={location.longitude}
+            formik={formik}
+            icon={<MapIcon className="h-5 w-5 text-gray-400" />}
+            size="lg"
+            errorMessage={touchedObject?.longitude && errorMsg?.longitude}
+          /> */}
+          <Input
+            id={`vendor_locations[${index}]?.location.coordinates[0]`}
+            name={`vendor_locations[${index}].location.coordinates[0]`}
+            type="number"
+            label="Latitude"
+            onChange={(e) =>
+              setFieldValue(
+                `vendor_locations[${index}].location.coordinates[0]`,
+                parseFloat(e.target.value)
+              )
+            }
+            placeholder="The latitude"
+            value={location?.location?.coordinates[0] || 0}
+            formik={formik}
+            icon={<MapIcon className="h-5 w-5 text-gray-400" />}
+            size="lg"
+            errorMessage={touchedObject?.latitude && errorMsg?.latitude}
+          />
+          <Input
+            id={`vendor_locations[${index}]?.location.coordinates[1]`}
+            name={`vendor_locations[${index}]?.location.coordinates[1]`}
+            type="number"
+            label="Longitude"
+            onChange={(e) =>
+              setFieldValue(
+                `vendor_locations[${index}].location.coordinates[1]`,
+                parseFloat(e.target.value)
+              )
+            }
+            placeholder="The longitude"
+            value={location?.location?.coordinates[1] || 0}
             formik={formik}
             icon={<MapIcon className="h-5 w-5 text-gray-400" />}
             size="lg"
@@ -124,7 +160,7 @@ const LocationCard: React.FC<Props> = ({
 
       <section className="mb-4">
         <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
-          Location - {index + 1}
+          Business Operations - {index + 1}
           <span className="text-red-400 border px-2 py-1 bg-red-50 rounded-md ml-4">
             All fields are mandatory
           </span>

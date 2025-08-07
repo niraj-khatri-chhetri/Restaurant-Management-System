@@ -10,18 +10,34 @@ import FormCardWrapper from '../../../components/Wrapper/FormCardWrapper';
 import Input from '../../../components/Input';
 import { useUpdateDocumentsMutation } from '../../../store/vendor/auth';
 import Toast from '../../../components/Toast/Toast';
+import { getLocalStorageItem } from '../../../utils/storage';
+import { validateAndProceed } from '../../../utils/helpers';
 
 const UpdateDocuments = () => {
-  const { goBack, goNext } = useStepperContext();
+  const {
+    goBack,
+    goNext,
+    currentStep,
+    updateStatus,
+    updateFormData,
+    STORAGE_KEY,
+    status,
+  } = useStepperContext();
 
   const [updateDocuments, { isLoading }] = useUpdateDocumentsMutation();
+
+  const user = getLocalStorageItem('userInfo')?.user;
+
+  //localstorage code
+  const vendorInfoString = localStorage.getItem(STORAGE_KEY);
+  const vendorDocs = vendorInfoString
+    ? JSON.parse(vendorInfoString)?.vendorDocuments
+    : {};
 
   const validationSchema = Yup.object().shape({
     pan_certificate: Yup.mixed().required('Required'),
     business_registration: Yup.mixed().required('Required'),
-
     vat_certificate: Yup.mixed().required('Required'),
-
     owner_nid_front: Yup.mixed().required('Required'),
     owner_nid_back: Yup.mixed().required('Required'),
     bank_cheque_copy: Yup.mixed().required('Required'),
@@ -30,18 +46,18 @@ const UpdateDocuments = () => {
 
   const formik = useFormik<FormikValues>({
     initialValues: {
-      user_id: '6874b0726841953b532fa5a5',
+      user_id: user?._id,
 
       business_license: 'LIC-123456',
       business_name: 'LIC-123456',
       tax_id: 'TAX-987654',
-      business_registration: '',
-      vat_certificate: '',
-      owner_nid_front: '',
-      owner_nid_back: '',
-      bank_cheque_copy: '',
-      ward_authorized_letter: '',
-      pan_certificate: '',
+      business_registration: vendorDocs?.business_registration || '',
+      vat_certificate: vendorDocs?.vat_certificate || '',
+      owner_nid_front: vendorDocs?.owner_nid_front || '',
+      owner_nid_back: vendorDocs?.owner_nid_back || '',
+      bank_cheque_copy: vendorDocs?.bank_cheque_copy || '',
+      ward_authorized_letter: vendorDocs?.ward_authorized_letter || '',
+      pan_certificate: vendorDocs?.pan_certificate || '',
     },
     validationSchema,
     onSubmit: async (values) => {
@@ -49,6 +65,14 @@ const UpdateDocuments = () => {
         const result = await updateDocuments(values).unwrap();
         Toast.success({ message: 'Documents updated successfully!' });
         goNext();
+
+        updateStatus(currentStep, true);
+        updateStatus(currentStep + 1, true);
+
+        const objectToStore = {
+          vendorDocuments: result?.data?.vendor,
+        };
+        updateFormData(objectToStore, true);
       } catch (error) {
         console.error('Error updating documents:', error);
         Toast.error({
@@ -58,7 +82,8 @@ const UpdateDocuments = () => {
     },
   });
 
-  const { handleSubmit, setFieldValue, errors, values, touched } = formik;
+  const { handleSubmit, setFieldValue, errors, values, touched, dirty } =
+    formik;
 
   const documentFields = [
     { id: 'business_registration', label: 'Business Registration' },
@@ -74,26 +99,52 @@ const UpdateDocuments = () => {
     <FormCardWrapper title="Upload Documents">
       <form onSubmit={handleSubmit}>
         <Row column={2}>
-          {documentFields.map((field) => (
-            <Input
-              key={field.id}
-              id={field.id}
-              name={field.id}
-              type="file"
-              label={field.label}
-              placeholder="Select a file"
-              formik={formik}
-              onChange={(e) => {
-                const file = e.currentTarget.files?.[0];
-                setFieldValue(field.id, file);
-              }}
-              errorMessage={
-                touched[field.id] && errors[field.id]
-                  ? (errors[field.id] as string)
-                  : ''
-              }
-            />
-          ))}
+          {documentFields.map((field) => {
+            const existingImage = vendorDocs?.[field?.id];
+            const existingImageUrl = existingImage
+              ? `${import.meta.env.VITE_APP_DOMAIN}/${existingImage.replace(
+                  /\\/g,
+                  '/'
+                )}`
+              : null;
+
+            return (
+              <div key={field.id} className="flex flex-col gap-2">
+                <Input
+                  id={field.id}
+                  name={field.id}
+                  type="file"
+                  label={field.label}
+                  placeholder="Select a file"
+                  formik={formik}
+                  previewMode={true}
+                  onChange={(e) => {
+                    const file = e.currentTarget.files?.[0];
+                    setFieldValue(field.id, file);
+                  }}
+                  errorMessage={
+                    touched[field.id] && errors[field.id]
+                      ? (errors[field.id] as string)
+                      : ''
+                  }
+                  existingImageUrl={
+                    (typeof values[field.id] === 'string' &&
+                      existingImageUrl) ||
+                    undefined
+                  }
+                />
+
+                {/* Show image preview from server if available */}
+                {/* {existingImageUrl && typeof values[field.id] === 'string' && (
+                  <img
+                    src={existingImageUrl}
+                    alt={`${field.label} preview`}
+                    className="w-20 h-20 object-cover border rounded-md"
+                  />
+                )} */}
+              </div>
+            );
+          })}
         </Row>
 
         <div className="flex justify-end ml-auto items-center">
@@ -109,16 +160,38 @@ const UpdateDocuments = () => {
               icon={<ArrowLeft className="w-4 h-4" />}
               iconPosition="left"
             />
-            <Button
-              text="Next"
-              type="submit"
-              variant="primary"
-              loading={isLoading}
-              size="md"
-              rounded="full"
-              className="mt-4"
-              icon={<ArrowRight className="w-4 h-4" />}
-            />
+            {!dirty ? (
+              <Button
+                text="Next"
+                type="button"
+                variant="primary"
+                size="md"
+                rounded="full"
+                className="mt-4"
+                onClick={() =>
+                  validateAndProceed({
+                    formik,
+                    goNext,
+                    updateStatus,
+                    currentStep,
+                  })
+                }
+                disabled={status[2]}
+                icon={<ArrowRight className="w-4 h-4" />}
+              />
+            ) : (
+              <Button
+                text="Submit"
+                type="submit"
+                variant="primary"
+                size="md"
+                rounded="full"
+                loading={isLoading}
+                className="mt-4"
+                disabled={!dirty || isLoading || status[2]}
+                icon={<ArrowRight className="w-4 h-4" />}
+              />
+            )}
           </Row>
         </div>
       </form>

@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { theme } from '../../constants/theme';
 import { useStepper } from './useStepper';
 import { useStepperContext } from '../../context/StepperContext';
+import Toast from '../Toast/Toast';
 
 type Step = {
   title: string;
@@ -15,9 +16,8 @@ interface SterpperProps {
 }
 
 const Stepper: React.FC<SterpperProps> = ({ steps }) => {
-  const { currentStep, status, isCompleted, isActive, goNext, goBack } =
+  const { isCompleted, isActive, goto, currentStep, status } =
     useStepperContext();
-  console.log('🚀 ~ Stepper ~ status:', status);
 
   return (
     <div className={`max-w-full mx-auto p-4`}>
@@ -43,7 +43,7 @@ const Stepper: React.FC<SterpperProps> = ({ steps }) => {
             {/* Step Icon */}
             <div
               className={clsx(
-                'z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all duration-300 shadow-md',
+                'z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all duration-300 shadow-sm hover:shadow-xl cursor-pointer',
 
                 !isCompleted(index) &&
                   !isActive(index) &&
@@ -51,8 +51,27 @@ const Stepper: React.FC<SterpperProps> = ({ steps }) => {
                 isActive(index) &&
                   'border-primary-600 text-primary-600 bg-white dark:bg-slate-700',
                 isCompleted(index) &&
-                  'bg-green-500 text-white border-green-500 '
+                  'bg-green-500 hover:bg-primary-600 text-white border-green-500 '
               )}
+              onClick={() => {
+                if (status[steps.length - 1]) {
+                  Toast.success({
+                    message: 'All steps completed successfully!',
+                    position: 'top-center',
+                  });
+                  return;
+                }
+
+                if (index > currentStep && !status[index]) {
+                  Toast.error({
+                    message: 'Complete Previous steps before proceeding.',
+                    position: 'top-center',
+                  });
+                  return;
+                }
+
+                goto(index);
+              }}
             >
               {isCompleted(index) ? (
                 <CheckCircle className="w-5 h-5" />
@@ -69,39 +88,6 @@ const Stepper: React.FC<SterpperProps> = ({ steps }) => {
           </div>
         ))}
       </div>
-
-      {/* Step Content */}
-      {/* <div className="mt-6">
-        <p className="dark:text-white">{steps[currentStep].content}</p>
-      </div> */}
-
-      {/* Navigation Buttons */}
-      {/* <div className="flex justify-between mt-8">
-        <button
-          onClick={goBack}
-          disabled={currentStep === 0}
-          className={clsx(
-            'px-4 py-2 font-medium transition rounded',
-            currentStep === 0
-              ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-              : 'bg-gray-200 hover:bg-gray-300 text-black'
-          )}
-        >
-          Back
-        </button>
-        <button
-          onClick={goNext}
-          disabled={currentStep === steps.length - 1}
-          className={clsx(
-            'px-4 py-2 rounded font-medium transition',
-            currentStep === steps.length - 1
-              ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-              : 'bg-primary-600 hover:bg-primary-700 text-white'
-          )}
-        >
-          Next
-        </button>
-      </div> */}
     </div>
   );
 };

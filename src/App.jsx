@@ -19,84 +19,89 @@ const VendorStepper = React.lazy(() => import('./pages/auth/vendor/index.tsx'));
 const CreateCategory = React.lazy(() =>
   import('./pages/Vendor/Product/CreateCategory.tsx')
 );
+const CreateProduct = React.lazy(() =>
+  import('./pages/Vendor/Product/CreateProduct.tsx')
+);
+
+const ProfilePage = React.lazy(() => import('./pages/auth/Profile'));
 
 // Axios configuration
-axios.defaults.withCredentials = true;
+// axios.defaults.withCredentials = true;
 
-const currentUrl = window.location.href;
-const firstSlashIndex = currentUrl.indexOf('/', currentUrl.indexOf('//') + 2);
-const baseUrl =
-  firstSlashIndex !== -1
-    ? currentUrl.substring(0, firstSlashIndex)
-    : currentUrl;
+// const currentUrl = window.location.href;
+// const firstSlashIndex = currentUrl.indexOf('/', currentUrl.indexOf('//') + 2);
+// const baseUrl =
+//   firstSlashIndex !== -1
+//     ? currentUrl.substring(0, firstSlashIndex)
+//     : currentUrl;
 
-switch (baseUrl) {
-  case 'http://localhost:3000':
-  case 'http://localhost:3001':
-  case 'http://localhost:3002':
-    console.log('Local Server');
-    axios.defaults.baseURL = 'http://localhost:8000/';
-    break;
-  case 'http://192.168.1.95:3000/':
-    console.log('Local Server');
-    axios.defaults.baseURL = 'http://192.168.1.95:8000/';
-    break;
-  case 'https://frontend.bookmeworld.com':
-    console.log('Deployed Server');
-    axios.defaults.baseURL = 'https://backend.bookmeworld.com/';
-    break;
-  case 'https://bookmeworld.com':
-    console.log('Deployed Server');
-    axios.defaults.baseURL = 'https://backend.bookmeworld.com/';
-    break;
-  default:
-    console.log('Unknown Server');
-    break;
-}
+// switch (baseUrl) {
+//   case 'http://localhost:3000':
+//   case 'http://localhost:3001':
+//   case 'http://localhost:3002':
+//     console.log('Local Server');
+//     axios.defaults.baseURL = 'http://localhost:8000/';
+//     break;
+//   case 'http://192.168.1.78:5173/':
+//     console.log('Local Server');
+//     axios.defaults.baseURL = 'http://192.168.1.78:8000/';
+//     break;
+//   case 'https://frontend.bookmeworld.com':
+//     console.log('Deployed Server');
+//     axios.defaults.baseURL = 'https://backend.bookmeworld.com/';
+//     break;
+//   case 'https://bookmeworld.com':
+//     console.log('Deployed Server');
+//     axios.defaults.baseURL = 'https://backend.bookmeworld.com/';
+//     break;
+//   default:
+//     console.log('Unknown Server');
+//     break;
+// }
 
-axios.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
+// axios.interceptors.response.use(
+//   (response) => response,
+//   async (error) => {
+//     const originalRequest = error.config;
 
-    if (
-      (error.response?.status === 419 || error.response?.status === 401) &&
-      !originalRequest._retry
-    ) {
-      originalRequest._retry = true;
+//     if (
+//       (error.response?.status === 419 || error.response?.status === 401) &&
+//       !originalRequest._retry
+//     ) {
+//       originalRequest._retry = true;
 
-      try {
-        const refreshToken = localStorage.getItem('refreshToken');
-        if (!refreshToken) {
-          console.error('No refresh token available. Redirecting to sign-in.');
-          localStorage.clear();
-          window.location.href = '/signIn';
-          return;
-        }
+//       try {
+//         const refreshToken = localStorage.getItem('refreshToken');
+//         if (!refreshToken) {
+//           console.error('No refresh token available. Redirecting to sign-in.');
+//           localStorage.clear();
+//           window.location.href = '/signIn';
+//           return;
+//         }
 
-        console.log('Refreshing access token...');
-        const { data } = await axios.post(
-          '/auth/user/access/token',
-          { refreshToken },
-          { headers: { 'Content-Type': 'application/json' } }
-        );
+//         console.log('Refreshing access token...');
+//         const { data } = await axios.post(
+//           '/auth/user/access/token',
+//           { refreshToken },
+//           { headers: { 'Content-Type': 'application/json' } }
+//         );
 
-        localStorage.setItem('accessToken', data.accessToken);
+//         localStorage.setItem('accessToken', data.accessToken);
 
-        // Retry original request with new access token
-        originalRequest.headers['Authorization'] = `Bearer ${data.accessToken}`;
-        return axios(originalRequest);
-      } catch (refreshError) {
-        console.error('Token refresh failed:', refreshError);
-        localStorage.clear();
-        window.location.href = '/signIn';
-        return Promise.reject(refreshError);
-      }
-    }
+//         // Retry original request with new access token
+//         originalRequest.headers['Authorization'] = `Bearer ${data.accessToken}`;
+//         return axios(originalRequest);
+//       } catch (refreshError) {
+//         console.error('Token refresh failed:', refreshError);
+//         localStorage.clear();
+//         window.location.href = '/signIn';
+//         return Promise.reject(refreshError);
+//       }
+//     }
 
-    return Promise.reject(error);
-  }
-);
+//     return Promise.reject(error);
+//   }
+// );
 
 const App = () => {
   const isLoading = useSelector((state) => state.loading);
@@ -130,6 +135,11 @@ const App = () => {
           <Route element={<DashboardLayout />} path="/dashboard">
             <Route element={<VendorStepper />} path="/dashboard/vendor" />
             <Route element={<CreateCategory />} path="/dashboard/categories" />
+            <Route
+              element={<CreateProduct />}
+              path="/dashboard/vendor/products"
+            />
+            <Route element={<ProfilePage />} path="/dashboard/profile" />
           </Route>
         </Routes>
       </BrowserRouter>

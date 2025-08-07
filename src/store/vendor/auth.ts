@@ -32,6 +32,13 @@ const extendedApi = api.injectEndpoints({
       }),
     }),
 
+    //GET SINGLE USER(VENDOR)
+    getVendor: builder.query({
+      query: ({ uid, userType }: { uid: string; userType: string }) =>
+        `${url.vendor.getVendor}/?uid=${uid}&user_type=${userType}`,
+      providesTags: ['vendor'],
+    }),
+
     //REQUEST OTP
     requestOtp: builder.mutation({
       query: (otpData) => ({
@@ -86,6 +93,7 @@ export const {
 
   useCreateVendorMutation,
   useSigninMutation,
+  useGetVendorQuery,
 
   useRequestOtpMutation,
   useVerifyOtpMutation,

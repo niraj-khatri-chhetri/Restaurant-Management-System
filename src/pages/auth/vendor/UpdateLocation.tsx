@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { FormikValues, useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -12,7 +12,8 @@ import FormCardWrapper from '../../../components/Wrapper/FormCardWrapper';
 
 import { useUpdateLocationsMutation } from '../../../store/vendor/auth';
 import { useStepperContext } from '../../../context/StepperContext';
-import { handleApiRequest } from '../../../utils/apiHandlers';
+import { getLocalStorageItem } from '../../../utils/storage';
+import { validateAndProceed } from '../../../utils/helpers';
 
 const weekdays = [
   { _id: 'monFri', label: 'Monday - Friday', value: 'Mon - Fri' },
@@ -43,12 +44,20 @@ const UpdateLocation: React.FC = () => {
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
     null
   );
-  const { goNext, updateFormData, STORAGE_KEY, status, updateStatus } =
-    useStepperContext();
+  const {
+    currentStep,
+    goNext,
+    updateFormData,
+    STORAGE_KEY,
+    status,
+    updateStatus,
+  } = useStepperContext();
 
   const toggleDropdown = (index: number) => {
     setOpenDropdownIndex((prev) => (prev === index ? null : index));
   };
+
+  const user = getLocalStorageItem('userInfo')?.user;
 
   const [updateLocations, { isLoading }] = useUpdateLocationsMutation();
 
@@ -57,8 +66,23 @@ const UpdateLocation: React.FC = () => {
       Yup.object().shape({
         location_name: Yup.string().required('Location name is required'),
         address: Yup.string().required('Address is required'),
-        latitude: Yup.string().required('Latitude is required'),
-        longitude: Yup.string().required('Longitude is required'),
+        // latitude: Yup.string().required('Latitude is required'),
+        // longitude: Yup.string().required('Longitude is required'),
+
+        location: Yup.object().shape({
+          type: Yup.string()
+            .oneOf(['Point'])
+            .required('Location type is required'),
+          coordinates: Yup.array()
+            .of(
+              Yup.number()
+                .typeError('Must be a number')
+                .required('Coordinate is required')
+            )
+            .min(2, 'Both latitude and longitude are required')
+            .max(2, 'Only latitude and longitude are allowed'),
+        }),
+
         start_time: Yup.string().required('Start Time is required'),
         end_time: Yup.string().required('End Time is required'),
       })
@@ -66,7 +90,7 @@ const UpdateLocation: React.FC = () => {
   });
 
   //localstorage code
-  const vendorLocationsString = sessionStorage.getItem(STORAGE_KEY);
+  const vendorLocationsString = localStorage.getItem(STORAGE_KEY);
   const vendorLocationsFromStorage = vendorLocationsString
     ? JSON.parse(vendorLocationsString)?.vendorLocations
     : [];
@@ -74,16 +98,19 @@ const UpdateLocation: React.FC = () => {
   const formik = useFormik<FormikValues>({
     enableReinitialize: true,
     initialValues: {
-      user_id: '6874b0726841953b532fa5a5',
+      user_id: user?._id,
       vendor_locations:
-        vendorLocationsFromStorage.length > 0
+        vendorLocationsFromStorage?.length > 0
           ? vendorLocationsFromStorage
           : [
               {
                 location_name: '',
                 address: '',
-                latitude: null,
-                longitude: null,
+
+                location: {
+                  type: 'Point',
+                  coordinates: [0, 0],
+                },
                 weekdays: '',
                 start_time: '',
                 end_time: '',
@@ -100,14 +127,13 @@ const UpdateLocation: React.FC = () => {
         });
         goNext();
 
-        // ✅ Mark this step as completed in sessionStorage
-        updateStatus(0, true);
+        updateStatus(currentStep, true);
 
         const objectToStore = {
           vendorLocations: result?.data?.vendor_locations,
         };
 
-        updateFormData(objectToStore);
+        updateFormData(objectToStore, false);
       } catch (error) {
         console.error('Error updating locations:', error);
         Toast.error({
@@ -118,8 +144,10 @@ const UpdateLocation: React.FC = () => {
     },
   });
 
-  const { handleSubmit, handleChange, values, errors, touched, setFieldValue } =
+  const { handleSubmit, values, errors, touched, setFieldValue, dirty } =
     formik;
+  console.log('🚀 ~ UpdateLocation ~ errors:', errors);
+  console.log('🚀 ~ UpdateLocation ~ values:', values);
 
   const addLocation = () => {
     setFieldValue('vendor_locations', [
@@ -127,8 +155,10 @@ const UpdateLocation: React.FC = () => {
       {
         location_name: '',
         address: '',
-        latitude: '',
-        longitude: '',
+        location: {
+          type: 'Point',
+          coordinates: [0, 0],
+        },
         weekdays: '',
         start_time: '',
         end_time: '',
@@ -177,16 +207,38 @@ const UpdateLocation: React.FC = () => {
               icon={<Plus className="w-4 h-4" />}
             />
 
-            <Button
-              text="Submit"
-              type="submit"
-              variant="primary"
-              size="md"
-              rounded="full"
-              loading={isLoading}
-              className="mt-4"
-              icon={<ArrowRight className="w-4 h-4" />}
-            />
+            {!dirty ? (
+              <Button
+                text="Next"
+                type="button"
+                variant="primary"
+                size="md"
+                rounded="full"
+                className="mt-4"
+                onClick={() =>
+                  validateAndProceed({
+                    formik,
+                    goNext,
+                    updateStatus,
+                    currentStep,
+                  })
+                }
+                disabled={status[2]}
+                icon={<ArrowRight className="w-4 h-4" />}
+              />
+            ) : (
+              <Button
+                text="Submit"
+                type="submit"
+                variant="primary"
+                size="md"
+                rounded="full"
+                loading={isLoading}
+                className="mt-4"
+                disabled={!dirty || isLoading || status[2]}
+                icon={<ArrowRight className="w-4 h-4" />}
+              />
+            )}
           </Row>
         </div>
       </form>

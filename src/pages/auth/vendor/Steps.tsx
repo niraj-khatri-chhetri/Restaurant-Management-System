@@ -4,9 +4,10 @@ import UpdateDocuments from './UpdateDocuments';
 import { useStepperContext } from '../../../context/StepperContext';
 import Stepper from '../../../components/Multi-step';
 import { theme } from '../../../constants/theme';
+import Confirm from './Confirm';
 
 const steps = [
-  { title: 'Address', content: 'Step 1: Enter your address details.' },
+  { title: 'Location', content: 'Step 1: Enter your address details.' },
   {
     title: 'Verification Documents',
     content: 'Step 2: Verify your documents.',
@@ -16,7 +17,6 @@ const steps = [
 
 const Steps = () => {
   const { currentStep } = useStepperContext();
-  console.log('🚀 ~ Steps ~ currentStep:', currentStep);
 
   return (
     <>
@@ -35,6 +35,7 @@ const Steps = () => {
 
         {/*============= STEP-1 (UPDATE DOCUMENTS) ======================  */}
         {currentStep === 1 && <UpdateDocuments />}
+        {currentStep === 2 && <Confirm />}
       </div>
     </>
   );
