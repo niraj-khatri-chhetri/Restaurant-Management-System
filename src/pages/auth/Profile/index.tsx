@@ -1,6 +1,9 @@
 import React from 'react';
 import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
 import UserMetaCard from './UserMetaCart';
+import UserInfoCard from './UserInfoCard';
+import UserAddressCard from './UserAddressCard';
+import UserDocuments from './UserDocuments';
 
 const index = () => {
   return (
@@ -13,6 +16,9 @@ const index = () => {
 
         <div className="space-y-6">
           <UserMetaCard />
+          <UserInfoCard />
+          <UserAddressCard />
+          <UserDocuments />
         </div>
       </div>
     </>

@@ -36,9 +36,11 @@ import {
   FetchArgs,
   BaseQueryFn,
 } from '@reduxjs/toolkit/query/react';
+import { getLocalStorageItem, saveLocalStorageItem } from '../../utils/storage';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: 'http://localhost:5000',
+  baseUrl: import.meta.env.VITE_APP_DOMAIN,
+  // baseUrl: 'http://192.168.1.82:8000',
   prepareHeaders: (headers) => {
     const userInfoString = localStorage.getItem('userInfo');
     let accessToken: string | null = null;
@@ -67,11 +69,14 @@ const baseQueryWithReauth: BaseQueryFn<
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
 
-  if (result.error && result.error.status === 401) {
+  if (
+    result.error &&
+    (result.error.status === 419 || result.error.status === 401)
+  ) {
     // try to refresh token
     const refreshResult = await baseQuery(
       {
-        url: 'auth/user/access/token', // your refresh endpoint
+        url: 'api/v1/auth/user/access/token',
         method: 'POST',
         body: {
           refresh_token: JSON.parse(localStorage.getItem('userInfo') || '{}')
@@ -82,25 +87,48 @@ const baseQueryWithReauth: BaseQueryFn<
       extraOptions
     );
 
-    if (refreshResult.data) {
-      // update localStorage and retry original query
-      const newAccessToken = (refreshResult.data as any).access_token;
-      const newRefreshToken = (refreshResult.data as any).refresh_token;
+    if (refreshResult?.data?.data) {
+      const newAccessToken = refreshResult?.data?.data;
 
-      localStorage.setItem(
-        'userInfo',
-        JSON.stringify({
-          access_token: newAccessToken,
-          refresh_token: newRefreshToken,
-        })
-      );
+      const user = getLocalStorageItem<Object>('userInfo');
+      console.log('🚀 ~ baseQueryWithReauth ~ user:', user);
 
-      // retry the original query
+      const updatedUserInfo = {
+        ...user,
+        access_token: newAccessToken,
+      };
+
+      saveLocalStorageItem('userInfo', updatedUserInfo);
+
       result = await baseQuery(args, api, extraOptions);
-    } else {
-      // refresh failed: logout user or dispatch auth error
-      localStorage.removeItem('userInfo');
+      console.log('🚀 ~ baseQueryWithReauth ~ RESULT:', result);
     }
+
+    // if (refreshResult.data) {
+
+    //   // update localStorage and retry original query
+    //   const newAccessToken = (refreshResult.data as any).access_token;
+    //   console.log('🚀 ~ baseQueryWithReauth ~ newAccessToken:', newAccessToken);
+    //   const newRefreshToken = (refreshResult.data as any).refresh_token;
+    //   console.log(
+    //     '🚀 ~ baseQueryWithReauth ~ newRefreshToken:',
+    //     newRefreshToken
+    //   );
+
+    //   localStorage.setItem(
+    //     'userInfo',
+    //     JSON.stringify({
+    //       access_token: newAccessToken,
+    //       refresh_token: newRefreshToken,
+    //     })
+    //   );
+
+    //   // retry the original query
+    //   result = await baseQuery(args, api, extraOptions);
+    // } else {
+    //   // refresh failed: logout user or dispatch auth error
+    //   localStorage.removeItem('userInfo');
+    // }
   }
 
   return result;

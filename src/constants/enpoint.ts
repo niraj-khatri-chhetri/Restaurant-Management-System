@@ -21,7 +21,10 @@ export const api = {
     verifyOtp: `${baseUrl}/auth/user/verifyotp`,
 
     signin: `${baseUrl}/auth/user/signin`,
+    signOut: `${baseUrl}/auth/user/logout`,
     getVendor: `${baseUrl}/user/profile`,
+
+    fetchRefreshToken: `${baseUrl}/auth/user/refresh/token`,
 
     updateLocations: `${baseUrl}/vendor/location/update`,
     updateDocuments: `${baseUrl}/vendor/verification/update`,

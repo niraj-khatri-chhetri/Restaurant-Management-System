@@ -36,3 +36,9 @@ export const validateAndProceed = async <T>({
     goNext();
   }
 };
+
+export function getDocumentImageUrl(path?: string | null): string | null {
+  if (!path) return null;
+
+  return `${import.meta.env.VITE_APP_DOMAIN}/${path.replace(/\\/g, '/')}`;
+}

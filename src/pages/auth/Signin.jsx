@@ -1,12 +1,4 @@
-import React, { useState } from 'react';
-import {
-  User,
-  Lock,
-  Eye,
-  EyeOff,
-  ChevronLeft,
-  ShoppingBag,
-} from 'lucide-react';
+import { User, ChevronLeft, ShoppingBag } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import emeraldRight from '../../assets/emeraldRight.jpg';
 
@@ -18,7 +10,9 @@ import * as Yup from 'yup';
 import { useSigninMutation } from '../../store/vendor/auth';
 import Toast from '../../components/Toast/Toast';
 
-import { useDispatch, useSelector } from 'react-redux';
+import axios from 'axios';
+
+import { api } from '../../constants/enpoint';
 
 const LoginPage = () => {
   const location = useLocation();
@@ -39,22 +33,34 @@ const LoginPage = () => {
       username: '',
       password: '',
       remember: false,
+      user_type: !isUser ? 'vendor' : 'user',
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
-      console.log('🚀 ~ onSubmit: ~ values:', values);
       try {
-        const result = await signin(values).unwrap();
-        console.log('🚀 ~ onSubmit: ~ result:', result);
+        const { data: signInData } = await signin(values).unwrap();
+        console.log('🚀 ~ LoginPage ~ signInData:', signInData);
+
+        const { data: refreshTokenData } = await axios.post(
+          `${import.meta.env.VITE_APP_DOMAIN}${api.vendor.fetchRefreshToken}`,
+          { user_id: signInData?.user?._id }
+        );
+        console.log('🚀 ~ LoginPage ~ refreshTokenData:', refreshTokenData);
 
         // Store user info in localStorage
-        localStorage.setItem('userInfo', JSON.stringify(result));
+        localStorage.setItem(
+          'userInfo',
+          JSON.stringify({
+            ...signInData,
+            refresh_token: refreshTokenData?.data,
+          })
+        );
 
         navigate('/dashboard/vendor');
 
         setTimeout(() => {
           Toast.success({
-            message: `Welcome, ${result?.user?.username}!`,
+            message: `Welcome, ${signInData?.user?.username}!`,
           });
         }, 500);
         resetForm();
@@ -76,7 +82,7 @@ const LoginPage = () => {
         backgroundImage: `url(${emeraldRight})`,
       }}
     >
-      <div className="absolute inset-0 bg-black/50 z-10"></div>
+      <div className="absolute inset-0 bg-black/50 z-10 backdrop-blur-md backdrop-brightness-200"></div>
 
       <div className="relative z-20 w-full max-w-md mx-4">
         {/* User/Vendor Toggle */}

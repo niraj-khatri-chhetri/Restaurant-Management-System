@@ -104,7 +104,7 @@ const SignupPage = () => {
         backgroundImage: `url(${emeraldLeft})`,
       }}
     >
-      <div className="absolute inset-0 bg-black/50 z-10"></div>
+      <div className="absolute inset-0 bg-black/40 z-10"></div>
 
       <div className="relative z-20 w-full max-w-2xl mx-4">
         {/* User/Vendor Toggle */}

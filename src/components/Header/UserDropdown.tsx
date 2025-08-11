@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Dropdown } from '../Dropdown/HeaderDropdown';
 import { DropdownItem } from '../Dropdown/DropdownItem';
 
@@ -10,13 +10,47 @@ import {
   LifeBuoy,
   LogOut,
 } from 'lucide-react';
+import { useSignOutMutation } from '../../store/vendor/auth';
+import { useUser } from '../../hooks/api/useUser';
+import { ErrorMessage } from 'formik';
+import { handleApiRequest } from '../../utils/apiHandlers';
+import {
+  getLocalStorageItem,
+  removeLocalStorageItem,
+} from '../../utils/storage';
 
 export default function UserDropdown() {
-  const user = JSON.parse(localStorage.getItem('userInfo') || '{}')?.user;
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
 
   const toggleDropdown = () => setIsOpen(!isOpen);
   const closeDropdown = () => setIsOpen(false);
+
+  const [signOut] = useSignOutMutation();
+
+  const user = useUser();
+
+  const refresh_token = getLocalStorageItem('userInfo')?.refresh_token;
+
+  const handleLogOut = async () => {
+    const requestFn = () =>
+      signOut({
+        refresh_token: refresh_token,
+      }).unwrap();
+
+    const onSuccess = () => {
+      removeLocalStorageItem('userInfo');
+      navigate('/vendor/signin');
+    };
+
+    let options = {
+      successMessage: 'Sign Out successfully',
+      errorMessage: 'Failed to sign out',
+      onSuccess,
+    };
+
+    handleApiRequest(requestFn, options);
+  };
 
   return (
     <div className="relative">
@@ -89,14 +123,22 @@ export default function UserDropdown() {
             </DropdownItem>
           </li>
         </ul>
-
+        {/* 
         <Link
           to="/signin"
           className="flex items-center gap-3 px-3 py-2 mt-3 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
         >
           <LogOut className="w-5 h-5 text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300" />
           Sign out
-        </Link>
+        </Link> */}
+
+        <button
+          className="flex items-center gap-3 px-3 py-2 mt-3 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+          onClick={handleLogOut}
+        >
+          <LogOut className="w-5 h-5 text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300" />
+          Sign Out
+        </button>
       </Dropdown>
     </div>
   );

@@ -146,8 +146,6 @@ const UpdateLocation: React.FC = () => {
 
   const { handleSubmit, values, errors, touched, setFieldValue, dirty } =
     formik;
-  console.log('🚀 ~ UpdateLocation ~ errors:', errors);
-  console.log('🚀 ~ UpdateLocation ~ values:', values);
 
   const addLocation = () => {
     setFieldValue('vendor_locations', [

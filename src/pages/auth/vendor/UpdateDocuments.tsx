@@ -13,6 +13,16 @@ import Toast from '../../../components/Toast/Toast';
 import { getLocalStorageItem } from '../../../utils/storage';
 import { validateAndProceed } from '../../../utils/helpers';
 
+export const documentFields = [
+  { id: 'pan_certificate', label: 'PAN Certificate' },
+  { id: 'business_registration', label: 'Business Registration' },
+  { id: 'vat_certificate', label: 'VAT Certificate' },
+  { id: 'owner_nid_front', label: "Owner's NID Front" },
+  { id: 'owner_nid_back', label: "Owner's NID Back" },
+  { id: 'bank_cheque_copy', label: 'Bank Cheque Copy' },
+  { id: 'ward_authorized_letter', label: 'Ward Authorized Letter' },
+];
+
 const UpdateDocuments = () => {
   const {
     goBack,
@@ -84,16 +94,6 @@ const UpdateDocuments = () => {
 
   const { handleSubmit, setFieldValue, errors, values, touched, dirty } =
     formik;
-
-  const documentFields = [
-    { id: 'business_registration', label: 'Business Registration' },
-    { id: 'vat_certificate', label: 'VAT Certificate' },
-    { id: 'owner_nid_front', label: "Owner's NID Front" },
-    { id: 'owner_nid_back', label: "Owner's NID Back" },
-    { id: 'bank_cheque_copy', label: 'Bank Cheque Copy' },
-    { id: 'ward_authorized_letter', label: 'Ward Authorized Letter' },
-    { id: 'pan_certificate', label: 'PAN Certificate' },
-  ];
 
   return (
     <FormCardWrapper title="Upload Documents">

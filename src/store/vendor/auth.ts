@@ -32,6 +32,18 @@ const extendedApi = api.injectEndpoints({
       }),
     }),
 
+    //SIGN OUT
+    signOut: builder.mutation({
+      query: (signOutData) => {
+        console.log('🚀 ~ signOutData:', signOutData);
+        return {
+          url: url.vendor.signOut,
+          method: 'POST',
+          body: signOutData,
+        };
+      },
+    }),
+
     //GET SINGLE USER(VENDOR)
     getVendor: builder.query({
       query: ({ uid, userType }: { uid: string; userType: string }) =>
@@ -93,6 +105,7 @@ export const {
 
   useCreateVendorMutation,
   useSigninMutation,
+  useSignOutMutation,
   useGetVendorQuery,
 
   useRequestOtpMutation,
