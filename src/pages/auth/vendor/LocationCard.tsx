@@ -71,32 +71,7 @@ const LocationCard: React.FC<Props> = ({
           />
         </Row>
         <Row column={2}>
-          {/* <Input
-            id={`vendor_locations[${index}].latitude`}
-            name={`vendor_locations[${index}].latitude`}
-            type="number"
-            label="Latitude"
-            onChange={handleChange}
-            placeholder="The latitude"
-            value={location.latitude}
-            formik={formik}
-            icon={<MapIcon className="h-5 w-5 text-gray-400" />}
-            size="lg"
-            errorMessage={touchedObject?.latitude && errorMsg?.latitude}
-          />
-          <Input
-            id={`vendor_locations[${index}].longitude`}
-            name={`vendor_locations[${index}].longitude`}
-            type="number"
-            label="Longitude"
-            onChange={handleChange}
-            placeholder="The longitude"
-            value={location.longitude}
-            formik={formik}
-            icon={<MapIcon className="h-5 w-5 text-gray-400" />}
-            size="lg"
-            errorMessage={touchedObject?.longitude && errorMsg?.longitude}
-          /> */}
+          
           <Input
             id={`vendor_locations[${index}]?.location.coordinates[0]`}
             name={`vendor_locations[${index}].location.coordinates[0]`}

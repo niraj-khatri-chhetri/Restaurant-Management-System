@@ -1,0 +1,58 @@
+import * as Yup from 'yup';
+
+export const firstNameSchema = Yup.string()
+  .trim()
+  .min(2, 'First name must be at least 2 characters')
+  .max(50, 'First name cannot be longer than 50 characters')
+  .required('First name is required');
+
+export const lastNameSchema = Yup.string()
+  .trim()
+  .min(2, 'Last name must be at least 2 characters')
+  .max(50, 'Last name cannot be longer than 50 characters')
+  .required('Last name is required');
+
+export const usernameSchema = Yup.string()
+  .trim()
+  .matches(
+    /^[a-zA-Z0-9_]+$/,
+    'Only letters, numbers, and underscores are allowed'
+  )
+  .min(3, 'Username must be at least 3 characters')
+  .max(30, 'Username cannot exceed 30 characters')
+  .required('Username is required');
+
+export const phoneSchema = Yup.string()
+  .matches(/^\+?\d{7,15}$/, 'Enter a valid phone number')
+  .required('Phone number is required');
+
+export const emailSchema = Yup.string()
+  .email('Invalid email')
+  .required('Email is required');
+
+export const businessNameSchema = Yup.string()
+  .trim()
+  .min(2, 'Business name must be at least 2 characters')
+  .max(100, 'Business name cannot exceed 100 characters')
+  .required('Business name is required');
+
+export const passwordSchema = Yup.string()
+  .min(6, 'Password must be at least 6 characters')
+  .max(100, 'Password cannot exceed 100 characters')
+  .matches(/[A-Z]/, 'Password must contain at least one uppercase letter')
+  .matches(/[a-z]/, 'Password must contain at least one lowercase letter')
+  .matches(/[0-9]/, 'Password must contain at least one number')
+  .matches(
+    /[@$!%*?&]/,
+    'Password must contain at least one special character (@, $, !, %, *, ?, &)'
+  )
+  .required('Password is required');
+
+export const confirmPasswordSchema = (passwordField: string = 'password') =>
+  Yup.string()
+    .oneOf([Yup.ref(passwordField)], 'Passwords must match')
+    .required('Confirm your password');
+
+export const businessLicenseSchema = Yup.string().required(
+  'Business license is required'
+);

@@ -42,38 +42,43 @@ const SignupPage = () => {
     setIsUser(!isVendorRoute);
   }, [location.pathname]);
 
-  const validationSchema = Yup.object({
-    firstname: Yup.string().required('First name is required'),
-    lastname: Yup.string().required('Last name is required'),
-    username: Yup.string().required('Username is required'),
-    phone_number: Yup.string().required('Phone number is required'),
+  const validationSchema = Yup.object().shape({
+    // Vendor-specific fields
+    ...(!isUser && {
+      your_fullname: Yup.string().required('Full name is required'),
+      business_name: Yup.string().required('Business name is required'),
+    }),
+
     email: Yup.string().email('Invalid email').required('Email is required'),
-    business_name: Yup.string().required('Business name is required'),
-    password: Yup.string().min(6).required('Password is required'),
+
+    phone_number: Yup.string().required('Phone number is required'),
+
+    password: Yup.string()
+      .min(6, 'Password must be at least 6 characters')
+      .required('Password is required'),
+
     confirmPassword: Yup.string()
       .oneOf([Yup.ref('password'), null], 'Passwords must match')
       .required('Confirm your password'),
-    business_license: Yup.string().required('Business license is required'),
+
+    // This comes from initialValues but is hidden input
+    user_type: Yup.string().oneOf(['vendor', 'user']),
   });
 
   const formik = useFormik({
     enableReinitialize: true,
 
     initialValues: {
-      firstname: '',
-      lastname: '',
-      username: '',
-      phone_number: '',
+      your_fullname: '',
+      business_name: '',
 
       email: '',
-      business_name: '',
+      phone_number: '',
 
       password: '',
       confirmPassword: '',
 
       user_type: !isUser ? 'vendor' : 'user',
-
-      business_license: '',
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
@@ -152,58 +157,31 @@ const SignupPage = () => {
               {!isUser && (
                 <Row column={2}>
                   <Input
-                    id="firstname"
-                    name="firstname"
+                    id="your_fullname"
+                    name="your_fullname"
                     type="text"
-                    label="First Name"
+                    label="Full Name"
                     onChange={handleChange}
-                    placeholder="Your first Name"
-                    value={values.firstname}
+                    placeholder="Your full Name"
+                    value={values.your_fullname}
                     formik={formik}
                     icon={<User className="h-5 w-5 text-gray-400" />}
                     isRequired={true}
                   />
                   <Input
-                    id="lastname"
-                    name="lastname"
+                    id="business_name"
+                    name="business_name"
                     type="text"
-                    label="Last Name"
+                    label="Business Name"
                     onChange={handleChange}
-                    placeholder="Your last Name"
-                    value={values.lastname}
+                    placeholder="Enter your business name"
+                    value={values.business_name}
                     formik={formik}
-                    icon={<User className="h-5 w-5 text-gray-400" />}
+                    icon={<Store className="h-5 w-5 text-gray-400" />}
                     isRequired={true}
                   />
                 </Row>
               )}
-
-              <Row column={2}>
-                <Input
-                  id="username"
-                  name="username"
-                  type="text"
-                  label="Username"
-                  onChange={handleChange}
-                  placeholder="Create username"
-                  value={values.username}
-                  formik={formik}
-                  icon={<User className="h-5 w-5 text-gray-400" />}
-                  isRequired={true}
-                />
-                <Input
-                  id="phone_number"
-                  name="phone_number"
-                  type="text"
-                  label="Phone number"
-                  onChange={handleChange}
-                  placeholder="Enter your phone number"
-                  value={values.phone_number}
-                  formik={formik}
-                  icon={<Phone className="h-5 w-5 text-gray-400" />}
-                  isRequired={true}
-                />
-              </Row>
 
               <Row column={2}>
                 <Input
@@ -219,15 +197,15 @@ const SignupPage = () => {
                   isRequired={true}
                 />
                 <Input
-                  id="business_name"
-                  name="business_name"
+                  id="phone_number"
+                  name="phone_number"
                   type="text"
-                  label="Business Name"
+                  label="Phone number"
                   onChange={handleChange}
-                  placeholder="Enter your business name"
-                  value={values.business_name}
+                  placeholder="Enter your phone number"
+                  value={values.phone_number}
                   formik={formik}
-                  icon={<Store className="h-5 w-5 text-gray-400" />}
+                  icon={<Phone className="h-5 w-5 text-gray-400" />}
                   isRequired={true}
                 />
               </Row>
@@ -256,45 +234,6 @@ const SignupPage = () => {
                   value={values.confirmPassword}
                   formik={formik}
                   icon={<Eye className="h-5 w-5 text-gray-400" />}
-                  isRequired={true}
-                />
-              </Row>
-
-              <Row column={2}>
-                {/* <div className="mb-6">
-                  <label
-                    className="block text-gray-700 text-sm font-medium mb-2"
-                    htmlFor="confirmPassword"
-                  >
-                    Confirm Password
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Lock className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <input
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      type={showPassword ? 'text' : 'password'}
-                      value={values.confirmPassword}
-                      onChange={handleChange}
-                      className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                      placeholder="••••••••"
-                      required
-                    />
-                  </div>
-                </div> */}
-
-                <Input
-                  id="business_license"
-                  name="business_license"
-                  type="text"
-                  label="Business License"
-                  onChange={handleChange}
-                  placeholder="Your business license"
-                  value={values.business_license}
-                  formik={formik}
-                  icon={<ScrollText className="h-5 w-5 text-gray-400" />}
                   isRequired={true}
                 />
               </Row>

@@ -1,4 +1,4 @@
-import { User, ChevronLeft, ShoppingBag } from 'lucide-react';
+import { User, ChevronLeft, ShoppingBag, Phone } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import emeraldRight from '../../assets/emeraldRight.jpg';
 
@@ -22,7 +22,7 @@ const LoginPage = () => {
   const [signin, { isLoading }] = useSigninMutation();
 
   const validationSchema = Yup.object({
-    username: Yup.string().required('Username is required'),
+    phone_number: Yup.string().required('Username is required'),
     password: Yup.string().min(6).required('Password is required'),
   });
 
@@ -30,7 +30,7 @@ const LoginPage = () => {
     enableReinitialize: true,
 
     initialValues: {
-      username: '',
+      phone_number: '',
       password: '',
       remember: false,
       user_type: !isUser ? 'vendor' : 'user',
@@ -120,15 +120,15 @@ const LoginPage = () => {
 
             <form onSubmit={handleSubmit}>
               <Input
-                id="username"
-                name="username"
+                id="phone_number"
+                name="phone_number"
                 type="text"
-                label="Username"
+                label="Phone Number"
                 onChange={handleChange}
-                placeholder="Enter your username"
-                value={values.username}
+                placeholder="Enter your phone number"
+                value={values.phone_number}
                 formik={formik}
-                icon={<User className="h-5 w-5 text-gray-400" />}
+                icon={<Phone className="h-5 w-5 text-gray-400" />}
                 isRequired={true}
               />
 

@@ -1,7 +1,41 @@
+import { FormikValues, useFormik } from 'formik';
+import * as Yup from 'yup';
+
 import { ShimmerEffect2 } from '../../../components/Loader/LoadingSpinner';
 import { Modal } from '../../../components/Modal';
 import { useUserProfile } from '../../../hooks/api/useUser';
 import { useModal } from '../../../hooks/useModal';
+
+import { weekdays } from '../vendor/UpdateLocation';
+import { useState } from 'react';
+import Row from '../../../components/Wrapper/Row';
+import Input from '../../../components/Input';
+import { ArrowRight, Home, Map as MapIcon } from 'lucide-react';
+import Dropdown from '../../../components/Dropdown/Dropdown';
+import Button from '../../../components/Button/Button';
+import { useUpdateProfileMutation } from '../../../store/vendor/profile';
+import { handleApiRequest } from '../../../utils/apiHandlers';
+import LocationFields from './LocationFields';
+
+import moment from 'moment';
+
+interface VendorLocation {
+  location_name: string;
+  address: string;
+  weekdays: string;
+  start_time: string;
+  end_time: string;
+}
+
+// Define the interface for touched fields (FormikTouched uses partial types)
+interface Touched {
+  vendor_locations?: Array<Partial<VendorLocation>>;
+}
+
+// Define the interface for errors (FormikErrors uses partial types with strings)
+interface Errors {
+  vendor_locations?: Array<Partial<Record<keyof VendorLocation, string>>>;
+}
 
 const InfoItem = ({ title, value }: { title: string; value: any }) => {
   return (
@@ -27,17 +61,15 @@ const AddressInfo = ({ location, index }: any) => {
         className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-7 2xl:gap-x-32 p-4"
       >
         <InfoItem title="Address" value={location?.address} />
-        <InfoItem title="Start Time" value={location?.start_time} />
-        <InfoItem title="End Time" value={location?.end_time} />
-        {/* <InfoItem
-          title="Longitude"
-          value={location?.location?.coordinates?.[0]}
-        />
         <InfoItem
-          title="Latitude"
-          value={location?.location?.coordinates?.[1]}
-        /> */}
+          title="Start Time"
+          value={moment(location?.start_time, 'HH:mm').format('hh:mm A')}
+        />
         <InfoItem title="Week days" value={location?.weekdays} />
+        <InfoItem
+          title="End Time"
+          value={moment(location?.end_time, 'HH:mm').format('hh:mm A')}
+        />
       </div>
     </div>
   );
@@ -46,6 +78,86 @@ const AddressInfo = ({ location, index }: any) => {
 export default function UserAddressCard() {
   const { isOpen, openModal, closeModal } = useModal();
   const { userData, isLoading } = useUserProfile();
+
+  const vendorLocations = userData?.vendor_locations || [];
+
+  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
+    null
+  );
+
+  const [updateVendor, { isLoading: profileLoading }] =
+    useUpdateProfileMutation();
+
+  const toggleDropdown = (index: number) => {
+    setOpenDropdownIndex((prev) => (prev === index ? null : index));
+  };
+
+  const initialValues = {
+    user_id: userData?._id,
+    vendor_locations: !!vendorLocations.length
+      ? vendorLocations
+      : [
+          {
+            weekdays: '',
+            start_time: '',
+            end_time: '',
+            address: '',
+            location_name: '',
+          },
+        ],
+  };
+
+  const formik = useFormik<FormikValues>({
+    enableReinitialize: true,
+    initialValues,
+    validationSchema: Yup.object({
+      vendor_locations: Yup.array().of(
+        Yup.object().shape({
+          location_name: Yup.string().required('Location name is required'),
+          address: Yup.string().required('Address is required'),
+          // latitude: Yup.string().required('Latitude is required'),
+          // longitude: Yup.string().required('Longitude is required'),
+
+          location: Yup.object().shape({
+            type: Yup.string()
+              .oneOf(['Point'])
+              .required('Location type is required'),
+            coordinates: Yup.array()
+              .of(
+                Yup.number()
+                  .typeError('Must be a number')
+                  .required('Coordinate is required')
+              )
+              .min(2, 'Both latitude and longitude are required')
+              .max(2, 'Only latitude and longitude are allowed'),
+          }),
+
+          start_time: Yup.string().required('Start Time is required'),
+          end_time: Yup.string().required('End Time is required'),
+        })
+      ),
+    }),
+    onSubmit: async (values, { resetForm }) => {
+      const requestFn = () => updateVendor(values).unwrap();
+      const options = {
+        successMessage: 'Vendor Location updated successfully',
+        errorMessage: 'Failed to update vendor location. Please try again.',
+        onSuccess: () => {
+          closeModal();
+        },
+      };
+
+      handleApiRequest(requestFn, options);
+    },
+  });
+
+  const { values, touched, errors, setFieldValue, handleChange, handleSubmit } =
+    formik;
+
+  const handleDaySelect = (index: number, day: any) => {
+    setFieldValue(`vendor_locations[${index}].weekdays`, day.value);
+    setOpenDropdownIndex(null);
+  };
 
   return (
     <>
@@ -96,51 +208,133 @@ export default function UserAddressCard() {
           <Modal
             isOpen={isOpen}
             onClose={closeModal}
-            className="max-w-[700px] m-4"
+            className="max-w-[900px] m-4"
+            title="Update Location"
+            info="Keep locations up-to-date"
           >
-            <div className="relative w-full p-4 overflow-y-auto bg-white no-scrollbar rounded-3xl dark:bg-gray-900 lg:p-11">
-              <div className="px-2 pr-14">
-                <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-                  Edit Address
-                </h4>
-                <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">
-                  Update your details to keep your profile up-to-date.
-                </p>
-              </div>
-              <form className="flex flex-col">
-                {/* <div className="px-2 overflow-y-auto custom-scrollbar">
-              <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-                <div>
-                  <Label>Country</Label>
-                  <Input type="text" value="United States" />
-                </div>
+            <div className="max-h-[510px] overflow-y-auto pr-2 space-y-4 border-b">
+              <form onSubmit={handleSubmit}>
+                {values.vendor_locations.map((location: any, index: number) => {
+                  const touchedObject = (touched as Touched).vendor_locations?.[
+                    index
+                  ];
+                  const errorMsg = (errors as Errors).vendor_locations?.[index];
 
-                <div>
-                  <Label>City/State</Label>
-                  <Input type="text" value="Arizona, United States." />
-                </div>
+                  return (
+                    <div
+                      className={`${
+                        index !== values.vendor_locations - 1 &&
+                        'border-b dark:border-gray-800 '
+                      } mb-2`}
+                    >
+                      <section className="mb-4">
+                        <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
+                          Location - {index + 1}
+                          <span className="text-red-400 border px-2 py-1 bg-red-50 rounded-md ml-4">
+                            All fields are mandatory
+                          </span>
+                        </h2>
+                        <Row column={2}>
+                          <Input
+                            id={`vendor_locations[${index}].location_name`}
+                            name={`vendor_locations[${index}].location_name`}
+                            type="text"
+                            label="Location Name"
+                            onChange={handleChange}
+                            placeholder="Enter the name of location"
+                            value={location.location_name}
+                            formik={formik}
+                            icon={<MapIcon className="h-5 w-5 text-gray-400" />}
+                            errorMessage={
+                              touchedObject?.location_name &&
+                              errorMsg?.location_name
+                            }
+                          />
+                          <Input
+                            id={`vendor_locations[${index}].address`}
+                            name={`vendor_locations[${index}].address`}
+                            type="text"
+                            label="Address"
+                            onChange={handleChange}
+                            placeholder="Enter the address"
+                            value={location.address}
+                            formik={formik}
+                            icon={<Home className="h-5 w-5 text-gray-400" />}
+                            errorMessage={
+                              touchedObject?.address && errorMsg?.address
+                            }
+                          />
+                        </Row>
+                      </section>
 
-                <div>
-                  <Label>Postal Code</Label>
-                  <Input type="text" value="ERT 2489" />
-                </div>
+                      <section className="mb-4">
+                        <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
+                          Business Operations - {index + 1}
+                        </h2>
 
-                <div>
-                  <Label>TAX ID</Label>
-                  <Input type="text" value="AS4568384" />
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 px-2 mt-6 lg:justify-end">
-              <Button size="sm" variant="outline" onClick={closeModal}>
-                Close
-              </Button>
-              <Button size="sm" onClick={handleSave}>
-                Save Changes
-              </Button>
-            </div> */}
+                        <Row column={3}>
+                          <Dropdown
+                            label="Weekdays"
+                            selectedItem={
+                              weekdays.find(
+                                (w) =>
+                                  w.value ===
+                                  values.vendor_locations[index].weekdays
+                              ) || null
+                            }
+                            data={weekdays}
+                            isOpen={openDropdownIndex === index}
+                            onClick={() => toggleDropdown(index)}
+                            handleSelect={(day) => handleDaySelect(index, day)}
+                            errors={
+                              touchedObject?.weekdays && errorMsg?.weekdays
+                            }
+                            size="sm"
+                          />
+                          <Input
+                            id={`vendor_locations[${index}].start_time`}
+                            name={`vendor_locations[${index}].start_time`}
+                            type="time"
+                            label="Start Time"
+                            onChange={handleChange}
+                            placeholder="Start time"
+                            formik={formik}
+                            value={location.start_time}
+                            errorMessage={
+                              touchedObject?.start_time && errorMsg?.start_time
+                            }
+                          />
+                          <Input
+                            id={`vendor_locations[${index}].end_time`}
+                            name={`vendor_locations[${index}].end_time`}
+                            type="time"
+                            label="End Time"
+                            onChange={handleChange}
+                            placeholder="End time"
+                            formik={formik}
+                            value={location.end_time}
+                            errorMessage={
+                              touchedObject?.end_time && errorMsg?.end_time
+                            }
+                          />
+                        </Row>
+                      </section>
+                    </div>
+                  );
+                })}
               </form>
             </div>
+            <Button
+              text="Submit"
+              type="submit"
+              variant="primary"
+              size="md"
+              rounded="full"
+              onClick={handleSubmit}
+              loading={profileLoading}
+              className="mt-4"
+              icon={<ArrowRight className="w-4 h-4" />}
+            />
           </Modal>
         </>
       )}

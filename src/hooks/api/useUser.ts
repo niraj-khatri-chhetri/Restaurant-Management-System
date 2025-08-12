@@ -3,7 +3,6 @@ import { getLocalStorageItem } from '../../utils/storage';
 
 export const useUserProfile = () => {
   const user = getLocalStorageItem('userInfo')?.user;
-  console.log('🚀 ~ useUserProfile ~ user:', user);
 
   const { data, isLoading } = useGetVendorQuery({
     uid: user?.uid,

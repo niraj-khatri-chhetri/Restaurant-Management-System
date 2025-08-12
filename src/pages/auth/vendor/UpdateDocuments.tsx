@@ -57,7 +57,6 @@ const UpdateDocuments = () => {
   const formik = useFormik<FormikValues>({
     initialValues: {
       user_id: user?._id,
-
       business_license: 'LIC-123456',
       business_name: 'LIC-123456',
       tax_id: 'TAX-987654',

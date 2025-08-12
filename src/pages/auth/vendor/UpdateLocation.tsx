@@ -15,7 +15,7 @@ import { useStepperContext } from '../../../context/StepperContext';
 import { getLocalStorageItem } from '../../../utils/storage';
 import { validateAndProceed } from '../../../utils/helpers';
 
-const weekdays = [
+export const weekdays = [
   { _id: 'monFri', label: 'Monday - Friday', value: 'Mon - Fri' },
   { _id: 'sunFri', label: 'Sunday - Friday', value: 'Sun - Fri' },
 ];

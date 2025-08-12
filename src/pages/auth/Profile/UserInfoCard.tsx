@@ -1,7 +1,24 @@
+import Input from '../../../components/Input';
 import { ShimmerEffect2 } from '../../../components/Loader/LoadingSpinner';
 import { Modal } from '../../../components/Modal';
 import { useUserProfile } from '../../../hooks/api/useUser';
 import { useModal } from '../../../hooks/useModal';
+
+import { FormikValues, useFormik } from 'formik';
+import * as Yup from 'yup';
+import { ArrowRight, Mail, Phone, User, UserCircle } from 'lucide-react';
+import Row from '../../../components/Wrapper/Row';
+import Button from '../../../components/Button/Button';
+
+import {
+  firstNameSchema,
+  lastNameSchema,
+  usernameSchema,
+  phoneSchema,
+  emailSchema,
+} from '../../../validation/commonSchemas';
+import { useUpdateProfileMutation } from '../../../store/vendor/profile';
+import { handleApiRequest } from '../../../utils/apiHandlers';
 
 function InfoItem({ label, value }: { label: string; value?: string }) {
   return (
@@ -16,14 +33,19 @@ function InfoItem({ label, value }: { label: string; value?: string }) {
   );
 }
 
+const validationSchema = Yup.object({
+  firstname: firstNameSchema,
+  lastname: lastNameSchema,
+  phone_number: phoneSchema,
+  email: emailSchema,
+});
+
 export default function UserInfoCard() {
   const { isOpen, openModal, closeModal } = useModal();
   const { userData, isLoading } = useUserProfile();
 
-  const handleSave = () => {
-    console.log('Saving changes...');
-    closeModal();
-  };
+  const [updateProfile, { isLoading: profileLoading }] =
+    useUpdateProfileMutation();
 
   const infoFields = [
     { label: 'First Name', value: userData?.firstname },
@@ -32,6 +54,40 @@ export default function UserInfoCard() {
     { label: 'Phone', value: userData?.phone_number },
     { label: 'Bio', value: userData?.user_type },
   ];
+
+  const formik = useFormik<FormikValues>({
+    enableReinitialize: true,
+    initialValues: {
+      firstname: userData?.firstname || '',
+      lastname: userData?.lastname || '',
+      phone_number: userData?.phone_number || null,
+      email: userData?.email || '',
+    },
+    validationSchema,
+    onSubmit: async (values, { resetForm }) => {
+      const requestFn = () => updateProfile(values).unwrap();
+      const options = {
+        successMessage: 'Profile updated successfully',
+        errorMesage: 'Failed to update profile',
+        onSuccess: () => {
+          resetForm();
+        },
+      };
+
+      handleApiRequest(requestFn, options);
+    },
+  });
+
+  const {
+    handleSubmit,
+    values,
+    errors,
+    touched,
+    setFieldValue,
+    dirty,
+    handleChange,
+  } = formik;
+  console.log('🚀 ~ UserInfoCard ~ errors:', errors);
 
   return (
     <>
@@ -81,22 +137,69 @@ export default function UserInfoCard() {
           <Modal
             isOpen={isOpen}
             onClose={closeModal}
-            className="max-w-[700px] m-4"
+            className="max-w-[800px] m-4"
+            title="Edit Personal Information"
+            info="Update your details to keep your profile up-to-date."
           >
-            <div className="no-scrollbar relative w-full max-w-[700px] overflow-y-auto rounded-3xl bg-white p-4 dark:bg-gray-900 lg:p-11">
-              <div className="px-2 pr-14">
-                <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-                  Edit Personal Information
-                </h4>
-                <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">
-                  Update your details to keep your profile up-to-date.
-                </p>
-              </div>
-              <form className="flex flex-col">
-                {/* TODO: Add actual input fields here */}
-                User info inputs
-              </form>
-            </div>
+            <form onSubmit={handleSubmit}>
+              <Row column={2}>
+                <Input
+                  id="firstname"
+                  name="firstname"
+                  type="text"
+                  label="First Name"
+                  onChange={handleChange}
+                  placeholder="Enter your first name"
+                  value={values.firstname}
+                  formik={formik}
+                  icon={<User className="h-5 w-5 text-gray-400" />}
+                />
+                <Input
+                  id="lastname"
+                  name="lastname"
+                  type="text"
+                  label="Last Name"
+                  onChange={handleChange}
+                  placeholder="Enter your last name"
+                  value={values.lastname}
+                  formik={formik}
+                  icon={<User className="h-5 w-5 text-gray-400" />}
+                />
+              </Row>
+              <Row column={2}>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  label="Email Address"
+                  onChange={handleChange}
+                  placeholder="Enter your email address"
+                  value={values.email}
+                  formik={formik}
+                  icon={<Mail className="h-5 w-5 text-gray-400" />}
+                />
+                <Input
+                  id="phone_number"
+                  name="phone_number"
+                  type="number"
+                  label="Phone Number"
+                  onChange={handleChange}
+                  placeholder="Enter your phone number"
+                  value={values.phone_number}
+                  formik={formik}
+                  icon={<Phone className="h-5 w-5 text-gray-400" />}
+                />
+              </Row>
+
+              <Button
+                text="Submit"
+                type="submit"
+                variant="primary"
+                rounded="full"
+                loading={profileLoading}
+                icon={<ArrowRight className="w-4 h-4" />}
+              />
+            </form>
           </Modal>
         </div>
       )}

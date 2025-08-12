@@ -4,8 +4,10 @@ import React from 'react';
 interface DropdownOption {
   _id: string;
   label: string;
-  [key: string]: any; // Optional: if options may contain other props
+  [key: string]: any;
 }
+
+type DropdownSize = 'sm' | 'md' | 'lg';
 
 interface DropdownProps {
   label?: string;
@@ -18,7 +20,20 @@ interface DropdownProps {
   handleSelect: (item: DropdownOption) => void;
   isRequired?: boolean;
   icon?: React.ReactNode;
+  size?: DropdownSize;
 }
+
+const sizeClasses: Record<DropdownSize, string> = {
+  sm: 'px-2 py-2 text-sm',
+  md: 'px-3 py-3 text-base',
+  lg: 'px-4 py-4 text-lg',
+};
+
+const iconSize: Record<DropdownSize, number> = {
+  sm: 16,
+  md: 20,
+  lg: 24,
+};
 
 const Dropdown: React.FC<DropdownProps> = ({
   label = 'Select an item',
@@ -31,6 +46,7 @@ const Dropdown: React.FC<DropdownProps> = ({
   handleSelect,
   isRequired = false,
   icon = false,
+  size = 'md', // Default size
 }) => {
   return (
     <div className="w-full max-w-md mb-4">
@@ -50,11 +66,11 @@ const Dropdown: React.FC<DropdownProps> = ({
       <div className="relative inline-block text-left w-full border dark:border-gray-700 rounded-md">
         <button
           type="button"
-          className="flex justify-between items-center w-full px-3 py-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className={`flex justify-between items-center w-full bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-200 rounded-md hover:bg-gray-100 dark:hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 ${sizeClasses[size]}`}
           onClick={onClick}
         >
           {selectedItem ? selectedItem.label : label}
-          <ChevronDown className="w-5 h-5" />
+          <ChevronDown className="w-5 h-5" size={iconSize[size]} />
         </button>
         {isOpen && (
           <ul className="absolute w-full bg-white border border-gray-300 rounded-bl-md rounded-br-md shadow-lg z-10">

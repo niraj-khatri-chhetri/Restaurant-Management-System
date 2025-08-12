@@ -6,13 +6,6 @@ import { createFormData } from '../../utils/helpers';
 
 const extendedApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getUsers: builder.query({
-      query: () => 'users',
-    }),
-    getUserById: builder.query({
-      query: (id) => `users/${id}`,
-    }),
-
     createVendor: builder.mutation({
       query: (vendorData) => ({
         url: url.vendor.create,
@@ -100,9 +93,6 @@ const extendedApi = api.injectEndpoints({
 });
 
 export const {
-  useGetUsersQuery,
-  useGetUserByIdQuery,
-
   useCreateVendorMutation,
   useSigninMutation,
   useSignOutMutation,
