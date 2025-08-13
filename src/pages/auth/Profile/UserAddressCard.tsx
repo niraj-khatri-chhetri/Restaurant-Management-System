@@ -10,7 +10,16 @@ import { weekdays } from '../vendor/UpdateLocation';
 import { useState } from 'react';
 import Row from '../../../components/Wrapper/Row';
 import Input from '../../../components/Input';
-import { ArrowRight, Home, Map as MapIcon } from 'lucide-react';
+import {
+  ArrowRight,
+  Delete,
+  DeleteIcon,
+  Home,
+  Map as MapIcon,
+  Plus,
+  Trash,
+  Trash2,
+} from 'lucide-react';
 import Dropdown from '../../../components/Dropdown/Dropdown';
 import Button from '../../../components/Button/Button';
 import { useUpdateProfileMutation } from '../../../store/vendor/profile';
@@ -154,9 +163,36 @@ export default function UserAddressCard() {
   const { values, touched, errors, setFieldValue, handleChange, handleSubmit } =
     formik;
 
+  const addLocation = () => {
+    setFieldValue('vendor_locations', [
+      ...values.vendor_locations,
+      {
+        location_name: '',
+        address: '',
+        location: {
+          type: 'Point',
+          coordinates: [0, 0],
+        },
+        weekdays: '',
+        start_time: '',
+        end_time: '',
+      },
+    ]);
+  };
+
   const handleDaySelect = (index: number, day: any) => {
     setFieldValue(`vendor_locations[${index}].weekdays`, day.value);
     setOpenDropdownIndex(null);
+  };
+
+  const removeLocation = (index: number) => {
+    const filteredVendorLocations =
+      !!values.vendor_locations.length &&
+      values.vendor_locations.filter(
+        (_: any, locationIndex: number) => index !== locationIndex
+      );
+
+    setFieldValue('vendor_locations', filteredVendorLocations);
   };
 
   return (
@@ -176,7 +212,11 @@ export default function UserAddressCard() {
                   {!!userData?.vendor_locations.length &&
                     userData?.vendor_locations.map(
                       (location: any, index: any) => (
-                        <AddressInfo index={index} location={location} />
+                        <AddressInfo
+                          key={index}
+                          index={index}
+                          location={location}
+                        />
                       )
                     )}
                 </div>
@@ -212,7 +252,7 @@ export default function UserAddressCard() {
             title="Update Location"
             info="Keep locations up-to-date"
           >
-            <div className="max-h-[510px] overflow-y-auto pr-2 space-y-4 border-b">
+            <div className="max-h-[510px] overflow-y-auto space-y-2">
               <form onSubmit={handleSubmit}>
                 {values.vendor_locations.map((location: any, index: number) => {
                   const touchedObject = (touched as Touched).vendor_locations?.[
@@ -222,18 +262,27 @@ export default function UserAddressCard() {
 
                   return (
                     <div
-                      className={`${
-                        index !== values.vendor_locations - 1 &&
-                        'border-b dark:border-gray-800 '
-                      } mb-2`}
+                      key={index}
+                      className={`relative z-0 mb-6 p-2 shadow-sm bg-gray-50 rounded-md border ${
+                        index !== values.vendor_locations.length - 1 &&
+                        'dark:border-gray-800'
+                      }`}
                     >
                       <section className="mb-4">
-                        <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
-                          Location - {index + 1}
-                          <span className="text-red-400 border px-2 py-1 bg-red-50 rounded-md ml-4">
+                        <div className="flex justify-between">
+                          <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
+                            Location - {index + 1}
+                          </h2>
+                          <span className="text-red-400 ml-4 text-sm flex justify-between gap-2">
                             All fields are mandatory
+                            {values.vendor_locations.length > 1 && (
+                              <Trash2
+                                onClick={() => removeLocation(index)}
+                                className="h-7 w-7 text-red-400 transition-all cursor-pointer hover:text-red-700"
+                              />
+                            )}
                           </span>
-                        </h2>
+                        </div>
                         <Row column={2}>
                           <Input
                             id={`vendor_locations[${index}].location_name`}
@@ -267,7 +316,7 @@ export default function UserAddressCard() {
                         </Row>
                       </section>
 
-                      <section className="mb-4">
+                      <section>
                         <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
                           Business Operations - {index + 1}
                         </h2>
@@ -324,17 +373,30 @@ export default function UserAddressCard() {
                 })}
               </form>
             </div>
-            <Button
-              text="Submit"
-              type="submit"
-              variant="primary"
-              size="md"
-              rounded="full"
-              onClick={handleSubmit}
-              loading={profileLoading}
-              className="mt-4"
-              icon={<ArrowRight className="w-4 h-4" />}
-            />
+            <Row column={2}>
+              <Button
+                text="Submit"
+                type="submit"
+                variant="primary"
+                size="md"
+                rounded="full"
+                onClick={handleSubmit}
+                loading={profileLoading}
+                className="mt-4"
+                icon={<ArrowRight className="w-4 h-4" />}
+              />
+
+              <Button
+                text="Add more locations"
+                type="button"
+                variant="secondary"
+                size="md"
+                rounded="full"
+                onClick={addLocation}
+                className="mt-4"
+                icon={<Plus className="w-4 h-4" />}
+              />
+            </Row>
           </Modal>
         </>
       )}

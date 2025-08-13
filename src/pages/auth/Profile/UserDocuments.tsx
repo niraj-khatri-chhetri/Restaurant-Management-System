@@ -50,13 +50,10 @@ const Documents = () => {
 // rs uploads/vendor_docs/bank_cheque_copy-1754988575459-477305876.jpg
 // wk uploads/vendor_docs/bank_cheque_copy-1754996337900-776203092.jpg
 
-
 const UserDocuments = () => {
   const { userData, isLoading } = useUserProfile();
   const user = useUser();
-  console.log('🚀 ~ UserDocuments ~ user:', user);
   const vendorDocs = userData?.vendor || {};
-  console.log('🚀 ~ UserDocuments ~ vendorDocs:', vendorDocs);
 
   const { isOpen, openModal, closeModal } = useModal();
 
@@ -179,10 +176,6 @@ const UserDocuments = () => {
               {documentFields.map((field) => {
                 const existingImage = vendorDocs?.[field?.id];
                 const existingImageUrl = getDocumentImageUrl(existingImage);
-                console.log(
-                  '🚀 ~ UserDocuments ~ existingImageUrl:',
-                  existingImageUrl
-                );
 
                 return (
                   <div key={field.id} className="flex flex-col gap-2">
@@ -196,7 +189,6 @@ const UserDocuments = () => {
                       previewMode={true}
                       onChange={(e) => {
                         const file = e.currentTarget.files?.[0];
-                        console.log('🚀 ~ file:', file);
                         setFieldValue(field.id, file);
                       }}
                       errorMessage={
@@ -210,15 +202,6 @@ const UserDocuments = () => {
                         undefined
                       }
                     />
-
-                    {/* Show image preview from server if available */}
-                    {/* {existingImageUrl && typeof values[field.id] === 'string' && (
-                  <img
-                    src={existingImageUrl}
-                    alt={`${field.label} preview`}
-                    className="w-20 h-20 object-cover border rounded-md"
-                  />
-                )} */}
                   </div>
                 );
               })}
@@ -226,7 +209,7 @@ const UserDocuments = () => {
           </form>
         </div>
         <Button
-          text="Submit"
+          text="Update"
           type="submit"
           variant="primary"
           size="md"

@@ -17,7 +17,7 @@ const DashboardLayout = React.lazy(() =>
 
 const VendorStepper = React.lazy(() => import('./pages/auth/vendor/index.tsx'));
 const CreateCategory = React.lazy(() =>
-  import('./pages/Vendor/Product/CreateCategory.tsx')
+  import('./pages/Vendor/Category/CreateCategory.tsx')
 );
 const CreateProduct = React.lazy(() =>
   import('./pages/Vendor/Product/CreateProduct.tsx')

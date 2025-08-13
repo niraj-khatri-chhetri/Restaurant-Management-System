@@ -91,7 +91,6 @@ const baseQueryWithReauth: BaseQueryFn<
       const newAccessToken = refreshResult?.data?.data;
 
       const user = getLocalStorageItem<Object>('userInfo');
-      console.log('🚀 ~ baseQueryWithReauth ~ user:', user);
 
       const updatedUserInfo = {
         ...user,
@@ -101,7 +100,6 @@ const baseQueryWithReauth: BaseQueryFn<
       saveLocalStorageItem('userInfo', updatedUserInfo);
 
       result = await baseQuery(args, api, extraOptions);
-      console.log('🚀 ~ baseQueryWithReauth ~ RESULT:', result);
     }
 
     // if (refreshResult.data) {

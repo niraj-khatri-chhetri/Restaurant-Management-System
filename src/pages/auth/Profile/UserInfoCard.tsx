@@ -53,6 +53,7 @@ export default function UserInfoCard() {
     { label: 'Email address', value: userData?.email },
     { label: 'Phone', value: userData?.phone_number },
     { label: 'Bio', value: userData?.user_type },
+    { label: 'Business Name', value: userData?.business_name },
   ];
 
   const formik = useFormik<FormikValues>({
@@ -87,7 +88,6 @@ export default function UserInfoCard() {
     dirty,
     handleChange,
   } = formik;
-  console.log('🚀 ~ UserInfoCard ~ errors:', errors);
 
   return (
     <>
@@ -101,7 +101,7 @@ export default function UserInfoCard() {
                 Personal Information
               </h4>
 
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-7 2xl:gap-x-32">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-7 2xl:gap-x-32">
                 {infoFields.map((field) => (
                   <InfoItem
                     key={field.label}

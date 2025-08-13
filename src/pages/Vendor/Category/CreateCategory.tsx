@@ -8,8 +8,9 @@ import Input from '../../../components/Input';
 import Button from '../../../components/Button/Button';
 import { ArrowRight } from 'lucide-react';
 import { useCreateCategoryMutation } from '../../../store/vendor/product';
-import Toast from '../../../components/Toast/Toast';
 import { handleApiRequest } from '../../../utils/apiHandlers';
+import Row from '../../../components/Wrapper/Row';
+import Switch from '../../../components/Input/Switch';
 
 interface CategoryFormValues {
   name: string;
@@ -46,26 +47,6 @@ const CreateCategory = () => {
     media: null,
   };
 
-  // const onSubmit = async (
-  //   values: CategoryFormValues,
-  //   { resetForm }: FormikHelpers<CategoryFormValues>
-  // ) => {
-  //   console.log('🚀 ~ Submitted values:', values);
-  //   // Handle API call or form processing here
-  //   try {
-  //     const result = await updateCategory(values).unwrap();
-  //     Toast.success({
-  //       message: 'Category created successfully!',
-  //     });
-  //     resetForm();
-  //   } catch (error) {
-  //     console.error('Error creating category:', error);
-  //     Toast.error({
-  //       message: 'Failed to create category. Please try again.',
-  //     });
-  //   }
-  // };
-
   const onSubmit = async (
     values: CategoryFormValues,
     { resetForm }: FormikHelpers<CategoryFormValues>
@@ -91,24 +72,36 @@ const CreateCategory = () => {
     return !!touched?.[name] && !!errors?.[name] ? errors[name] : undefined;
   };
 
+  const handleSwitchChange = (checked: boolean) => {
+    console.log('Switch is now:', checked ? 'ON' : 'OFF');
+  };
+
   return (
     <>
       <PageBreadcrumb pageTitle="Category" />
-      <FormCardWrapper title="Add New Category" className="max-w-lg">
+      <FormCardWrapper title="Add New Category" className="max-w-xl">
         <form onSubmit={handleSubmit}>
-          <Input
-            type="text"
-            name="name"
-            id="name"
-            placeholder="Enter category name"
-            label="Category Name"
-            onChange={handleChange}
-            value={values.name}
-            formik={formik}
-            isRequired
-            size="lg"
-            errorMessage={showErrorMessage('name')}
-          />
+          <Row className="" column={2}>
+            <Input
+              type="text"
+              name="name"
+              id="name"
+              placeholder="Enter category name"
+              label="Category Name"
+              onChange={handleChange}
+              value={values.name}
+              formik={formik}
+              isRequired
+              errorMessage={showErrorMessage('name')}
+            />
+
+            <Switch
+              label="Has Variant"
+              defaultChecked={true}
+              onChange={handleSwitchChange}
+            />
+          </Row>
+
           <Input
             id="media"
             name="media"

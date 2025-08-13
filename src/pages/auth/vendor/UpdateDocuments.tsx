@@ -10,14 +10,35 @@ import FormCardWrapper from '../../../components/Wrapper/FormCardWrapper';
 import Input from '../../../components/Input';
 import { useUpdateDocumentsMutation } from '../../../store/vendor/auth';
 import Toast from '../../../components/Toast/Toast';
+
 import { getLocalStorageItem } from '../../../utils/storage';
 import { validateAndProceed } from '../../../utils/helpers';
 
 export const documentFields = [
-  { id: 'pan_certificate', label: 'PAN Certificate' },
-  { id: 'business_registration', label: 'Business Registration' },
-  { id: 'vat_certificate', label: 'VAT Certificate' },
-  { id: 'owner_nid_front', label: "Owner's NID Front" },
+  {
+    id: 'pan_certificate',
+    label: 'PAN Certificate',
+    inputField: true,
+    inputName: 'pan_number',
+  },
+  {
+    id: 'business_registration',
+    label: 'Business Registration',
+    inputField: true,
+    inputName: 'business_license',
+  },
+  {
+    id: 'vat_certificate',
+    label: 'VAT Certificate',
+    inputField: true,
+    inputName: 'tax_id',
+  },
+  {
+    id: 'owner_nid_front',
+    label: "Owner's NID Front",
+    inputField: true,
+    inputName: 'owner_nid',
+  },
   { id: 'owner_nid_back', label: "Owner's NID Back" },
   { id: 'bank_cheque_copy', label: 'Bank Cheque Copy' },
   { id: 'ward_authorized_letter', label: 'Ward Authorized Letter' },
@@ -91,8 +112,15 @@ const UpdateDocuments = () => {
     },
   });
 
-  const { handleSubmit, setFieldValue, errors, values, touched, dirty } =
-    formik;
+  const {
+    handleSubmit,
+    setFieldValue,
+    errors,
+    values,
+    touched,
+    dirty,
+    handleChange,
+  } = formik;
 
   return (
     <FormCardWrapper title="Upload Documents">
@@ -108,40 +136,54 @@ const UpdateDocuments = () => {
               : null;
 
             return (
-              <div key={field.id} className="flex flex-col gap-2">
-                <Input
-                  id={field.id}
-                  name={field.id}
-                  type="file"
-                  label={field.label}
-                  placeholder="Select a file"
-                  formik={formik}
-                  previewMode={true}
-                  onChange={(e) => {
-                    const file = e.currentTarget.files?.[0];
-                    setFieldValue(field.id, file);
-                  }}
-                  errorMessage={
-                    touched[field.id] && errors[field.id]
-                      ? (errors[field.id] as string)
-                      : ''
-                  }
-                  existingImageUrl={
-                    (typeof values[field.id] === 'string' &&
-                      existingImageUrl) ||
-                    undefined
-                  }
-                />
+              <>
+                {field?.inputField && (
+                  <Input
+                    id={field.id}
+                    name={field?.inputName}
+                    type="text"
+                    label={field.label}
+                    placeholder="Select a file"
+                    formik={formik}
+                    size="lg"
+                    onChange={handleChange}
+                  />
+                )}
+                <div key={field.id} className="flex flex-col gap-2">
+                  <Input
+                    id={field.id}
+                    name={field.id}
+                    type="file"
+                    label={field.label}
+                    placeholder="Select a file"
+                    formik={formik}
+                    previewMode={true}
+                    onChange={(e) => {
+                      const file = e.currentTarget.files?.[0];
+                      setFieldValue(field.id, file);
+                    }}
+                    errorMessage={
+                      touched[field.id] && errors[field.id]
+                        ? (errors[field.id] as string)
+                        : ''
+                    }
+                    existingImageUrl={
+                      (typeof values[field.id] === 'string' &&
+                        existingImageUrl) ||
+                      undefined
+                    }
+                  />
 
-                {/* Show image preview from server if available */}
-                {/* {existingImageUrl && typeof values[field.id] === 'string' && (
+                  {/* Show image preview from server if available */}
+                  {/* {existingImageUrl && typeof values[field.id] === 'string' && (
                   <img
                     src={existingImageUrl}
                     alt={`${field.label} preview`}
                     className="w-20 h-20 object-cover border rounded-md"
                   />
                 )} */}
-              </div>
+                </div>
+              </>
             );
           })}
         </Row>

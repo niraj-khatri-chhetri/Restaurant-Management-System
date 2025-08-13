@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import Row from '../../../components/Wrapper/Row';
 import Input from '../../../components/Input';
 import Dropdown from '../../../components/Dropdown/Dropdown';
-import { Map, MapIcon, Home } from 'lucide-react';
+import { Map, MapIcon, Home, Trash2 } from 'lucide-react';
 import GoogleMapModal from '../../../components/Map/GoogleMapModal';
+import Radio from '../../../components/Input/Radio';
 
 interface Props {
   index: number;
@@ -31,15 +32,33 @@ const LocationCard: React.FC<Props> = ({
   const { handleChange, values, setFieldValue } = formik;
   const [showMapModal, setShowMapModal] = useState(false);
 
+  const removeLocation = (index: number) => {
+    const filteredVendorLocations =
+      !!values.vendor_locations.length &&
+      values.vendor_locations.filter(
+        (_: any, locationIndex: number) => index !== locationIndex
+      );
+
+    setFieldValue('vendor_locations', filteredVendorLocations);
+  };
+
   return (
-    <div className="mb-4 border-b-2 dark:border-gray-800 pb-4">
+    <div className="mb-4 border shadow-sm bg-gray-50 dark:border-gray-800 p-4 rounded-md">
       <section className="mb-4">
-        <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
-          Location - {index + 1}
-          <span className="text-red-400 border px-2 py-1 bg-red-50 rounded-md ml-4">
+        <div className="flex justify-between">
+          <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
+            Location - {index + 1}
+          </h2>
+          <span className="text-red-400 ml-4 text-sm flex justify-between gap-2">
             All fields are mandatory
+            {values.vendor_locations.length > 1 && (
+              <Trash2
+                onClick={() => removeLocation(index)}
+                className="h-7 w-7 text-red-400 transition-all cursor-pointer hover:text-red-700"
+              />
+            )}
           </span>
-        </h2>
+        </div>
         <Row column={2}>
           <Input
             id={`vendor_locations[${index}].location_name`}
@@ -71,7 +90,6 @@ const LocationCard: React.FC<Props> = ({
           />
         </Row>
         <Row column={2}>
-          
           <Input
             id={`vendor_locations[${index}]?.location.coordinates[0]`}
             name={`vendor_locations[${index}].location.coordinates[0]`}
@@ -110,15 +128,15 @@ const LocationCard: React.FC<Props> = ({
           />
         </Row>
 
-        <button
+        {/* <button
           type="button"
           onClick={() => setShowMapModal(true)}
           className="text-primary-500 text-sm underline my-2"
         >
           Pick from Map
-        </button>
+        </button> */}
 
-        {showMapModal && (
+        {/* {showMapModal && (
           <GoogleMapModal
             defaultLat={parseFloat(location.latitude) || 27.7172}
             defaultLng={parseFloat(location.longitude) || 85.324}
@@ -130,15 +148,12 @@ const LocationCard: React.FC<Props> = ({
               setFieldValue(`vendor_locations[${index}].longitude`, lng);
             }}
           />
-        )}
+        )} */}
       </section>
 
-      <section className="mb-4">
+      <section>
         <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">
           Business Operations - {index + 1}
-          <span className="text-red-400 border px-2 py-1 bg-red-50 rounded-md ml-4">
-            All fields are mandatory
-          </span>
         </h2>
 
         <Row column={3}>

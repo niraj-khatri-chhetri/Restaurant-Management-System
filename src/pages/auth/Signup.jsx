@@ -18,6 +18,7 @@ import Input from '../../components/Input';
 import Row from '../../components/Wrapper/Row';
 import Toast from '../../components/Toast/Toast';
 import Spinner from '../../components/Loader/Spinner';
+import Radio from '../../components/Input/Radio';
 
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -25,12 +26,10 @@ import * as Yup from 'yup';
 import { useCreateVendorMutation } from '../../store/vendor/auth';
 
 const SignupPage = () => {
-  const [showPassword, setShowPassword] = useState(false);
   const [isUser, setIsUser] = useState(true);
-  console.log('🚀 ~ SignupPage ~ isUser:', isUser);
-  const [createVendor, { isLoading, isSuccess, isError, error }] =
-    useCreateVendorMutation();
-  console.log('🚀 ~ SignupPage ~ isLoading:', isLoading);
+  const [selectedValue, setSelectedValue] = useState('option2');
+
+  const [createVendor, { isLoading }] = useCreateVendorMutation();
 
   const navigate = useNavigate();
 
@@ -61,6 +60,10 @@ const SignupPage = () => {
       .oneOf([Yup.ref('password'), null], 'Passwords must match')
       .required('Confirm your password'),
 
+    gender: Yup.string()
+      .oneOf(['male', 'female', 'other'], 'Invalid selection')
+      .required('Gender is required'),
+
     // This comes from initialValues but is hidden input
     user_type: Yup.string().oneOf(['vendor', 'user']),
   });
@@ -77,6 +80,8 @@ const SignupPage = () => {
 
       password: '',
       confirmPassword: '',
+
+      gender: '',
 
       user_type: !isUser ? 'vendor' : 'user',
     },
@@ -99,8 +104,14 @@ const SignupPage = () => {
     },
   });
 
-  const { handleSubmit, handleChange, values, errors } = formik;
+  const { handleSubmit, handleChange, values, errors, setFieldValue } = formik;
+  console.log('🚀 ~ SignupPage ~ values:', values);
   console.log('🚀 ~ SignupPage ~ errors:', errors);
+
+  const handleGenderChange = (type) => {
+    setSelectedValue(type);
+    setFieldValue('gender', type);
+  };
 
   return (
     <div
@@ -109,7 +120,7 @@ const SignupPage = () => {
         backgroundImage: `url(${emeraldLeft})`,
       }}
     >
-      <div className="absolute inset-0 bg-black/40 z-10"></div>
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-lg z-10"></div>
 
       <div className="relative z-20 w-full max-w-2xl mx-4">
         {/* User/Vendor Toggle */}
@@ -236,6 +247,48 @@ const SignupPage = () => {
                   icon={<Eye className="h-5 w-5 text-gray-400" />}
                   isRequired={true}
                 />
+              </Row>
+
+              {/* Radio buttons */}
+              <Row column={2}>
+                <div className="flex flex-wrap items-center gap-4 mb-4">
+                  <label
+                    htmlFor="gender"
+                    className={
+                      'block text-md font-medium text-slate-700 dark:text-slate-200'
+                    }
+                  >
+                    Select gender
+                    <span className="text-red-600 ml-1">*</span>
+                  </label>
+
+                  <div className="flex-1 flex justify-start items-center gap-4">
+                    <Radio
+                      id="radio1"
+                      name="gender"
+                      value="male"
+                      checked={selectedValue === 'male'}
+                      onChange={() => handleGenderChange('male')}
+                      label="Male"
+                    />
+                    <Radio
+                      id="radio2"
+                      name="gender"
+                      value="female"
+                      checked={selectedValue === 'female'}
+                      onChange={() => handleGenderChange('female')}
+                      label="Female"
+                    />
+                    <Radio
+                      id="radio3"
+                      name="gender"
+                      value="other"
+                      checked={selectedValue === 'other'}
+                      onChange={() => handleGenderChange('other')}
+                      label="Other"
+                    />
+                  </div>
+                </div>
               </Row>
 
               <button
