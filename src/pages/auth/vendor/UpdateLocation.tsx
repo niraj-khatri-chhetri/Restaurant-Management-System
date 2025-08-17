@@ -14,6 +14,7 @@ import { useUpdateLocationsMutation } from '../../../store/vendor/auth';
 import { useStepperContext } from '../../../context/StepperContext';
 import { getLocalStorageItem } from '../../../utils/storage';
 import { validateAndProceed } from '../../../utils/helpers';
+import { useUser } from '../../../hooks/api/useUser';
 
 export const weekdays = [
   { _id: 'monFri', label: 'Monday - Friday', value: 'Mon - Fri' },
@@ -57,7 +58,7 @@ const UpdateLocation: React.FC = () => {
     setOpenDropdownIndex((prev) => (prev === index ? null : index));
   };
 
-  const user = getLocalStorageItem('userInfo')?.user;
+  const user = useUser();
 
   const [updateLocations, { isLoading }] = useUpdateLocationsMutation();
 

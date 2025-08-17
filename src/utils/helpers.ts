@@ -1,5 +1,6 @@
 import { FormikProps } from 'formik';
 import Toast from '../components/Toast/Toast';
+import { FormikErrors, FormikTouched, getIn } from 'formik';
 
 export const createFormData = (data: Record<string, any>): FormData => {
   const formData = new FormData();
@@ -41,4 +42,25 @@ export function getDocumentImageUrl(path?: string | null): string | null {
   if (!path) return null;
 
   return `${import.meta.env.VITE_APP_DOMAIN}/${path.replace(/\\/g, '/')}`;
+}
+
+//Formik error helper
+
+export function getFormikErrorMessage<T>(
+  name: string,
+  errors: FormikErrors<T>,
+  touched: FormikTouched<T>
+): string | undefined {
+  const error = getIn(errors, name);
+  const isTouched = getIn(touched, name);
+
+  if (!isTouched || !error) return undefined;
+
+  if (typeof error === 'string') return error;
+
+  if (Array.isArray(error) && typeof error[0] === 'string') {
+    return error[0];
+  }
+
+  return undefined;
 }

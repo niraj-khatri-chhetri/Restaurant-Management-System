@@ -51,7 +51,7 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
       className={`border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] rounded-2xl overflow-hidden ${className}`}
     >
       {/* Card Header */}
-      <div className="px-6 py-5 bg-gray-100 border-b dark:border-gray-700 dark:bg-white/[0.05]">
+      <div className="px-6 py-4 bg-gray-100 border-b dark:border-gray-700 dark:bg-white/[0.05]">
         <h3 className="text-lg font-medium text-gray-800 dark:text-white/90">
           {title}
         </h3>
