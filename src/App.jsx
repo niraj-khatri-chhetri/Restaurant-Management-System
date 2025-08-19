@@ -17,10 +17,13 @@ const DashboardLayout = React.lazy(() =>
 
 const VendorStepper = React.lazy(() => import('./pages/auth/vendor/index.tsx'));
 const CreateCategory = React.lazy(() =>
-  import('./pages/Vendor/Category/CreateCategory.tsx')
+  import('./pages/Vendor/Category/index.tsx')
 );
 const CreateProduct = React.lazy(() =>
   import('./pages/Vendor/Product/CreateProduct.tsx')
+);
+const ViewCategory = React.lazy(() =>
+  import('./pages/Vendor/Category/ViewCategory.tsx')
 );
 
 const ProfilePage = React.lazy(() => import('./pages/auth/Profile'));
@@ -134,7 +137,11 @@ const App = () => {
 
           <Route element={<DashboardLayout />} path="/dashboard">
             <Route element={<VendorStepper />} path="/dashboard/vendor" />
-            <Route element={<CreateCategory />} path="/dashboard/categories" />
+            <Route
+              element={<CreateCategory />}
+              path="/dashboard/create-category"
+            />
+            <Route element={<ViewCategory />} path="/dashboard/categories" />
             <Route
               element={<CreateProduct />}
               path="/dashboard/vendor/products"

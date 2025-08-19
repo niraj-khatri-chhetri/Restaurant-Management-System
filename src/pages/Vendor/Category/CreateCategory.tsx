@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useFormik, FormikHelpers } from 'formik';
 import * as Yup from 'yup';
 
@@ -14,6 +14,9 @@ import SectionWrapper from '../../../components/Wrapper/SectionWrapper';
 import { getFormikErrorMessage } from '../../../utils/helpers';
 import MultiSelect from '../../../components/Input/MultiSelect';
 import { useCreateCategoryMutation } from '../../../store/vendor/category';
+import CategoryModal from './CategoryModal';
+import { useCategoryContext } from './CategoryContext';
+import { useToggle } from '../../../hooks/common/useToggle';
 
 interface variant {
   name: string;
@@ -30,34 +33,33 @@ interface CategoryFormValues {
   hasVariant?: boolean;
   variantTemplates?: variant[];
   specificationTemplates?: variant[];
+  parent?: string;
 }
 
-const CreateCategory = () => {
+interface CreateCategoryProps {
+  isOpen: boolean;
+  openModal: () => void;
+  closeModal: () => void;
+  categoryLoading?: boolean;
+}
+
+const CreateCategory: React.FC<CreateCategoryProps> = ({
+  isOpen,
+  openModal,
+  closeModal,
+  categoryLoading = false,
+}) => {
   const [createCategory, { isLoading }] = useCreateCategoryMutation();
 
-  const [toggle, setToggle] = useState({
+  const { selectedCategory } = useCategoryContext();
+
+  const showSelectedCategory =
+    !!selectedCategory && (selectedCategory.children?.length ?? 0) === 0;
+
+  const { toggle, onToggle } = useToggle({
     isVariant: false,
     isSpecification: false,
   });
-
-  const onToggle = (type = 'variant') => {
-    if (!type) {
-      console.error('Type is required for toggle');
-    }
-    if (type === 'variant') {
-      setToggle((prev) => ({
-        ...prev,
-        isVariant: !prev.isVariant,
-      }));
-    }
-
-    if (type === 'specification') {
-      setToggle((prev) => ({
-        ...prev,
-        isSpecification: !prev.isSpecification,
-      }));
-    }
-  };
 
   const validationSchema = Yup.object({
     name: Yup.string().required('Category name is required'),
@@ -100,11 +102,6 @@ const CreateCategory = () => {
         })
       ),
     }),
-    // .when('hasVariant', {
-    //   is: true,
-    //   then: (schema) => schema.min(1, 'At least one variant is required'),
-    //   otherwise: (schema) => schema.optional().nullable(),
-    // }),
   });
 
   const createEmptyTemplate = (): variant => ({
@@ -123,6 +120,7 @@ const CreateCategory = () => {
     ...(toggle.isSpecification && {
       specificationTemplates: [createEmptyTemplate()],
     }),
+    ...(showSelectedCategory && { parent: selectedCategory?._id }),
   };
 
   const onSubmit = async (
@@ -148,22 +146,6 @@ const CreateCategory = () => {
   });
   const { handleSubmit, handleChange, values, errors, touched, setFieldValue } =
     formik;
-  console.log('🚀 ~ CreateCategory ~ values:', values);
-
-  // const addMoreVariant = (key = 'variantTemplates') => {
-  //   const newVariant = {
-  //     name: '',
-  //     options: [],
-  //     displayOrder: (values.variantTemplates || []).length + 1,
-  //     isRequired: true,
-  //     type: 'select',
-  //   };
-
-  //   setFieldValue('variantTemplates', [
-  //     ...(values.variantTemplates || []),
-  //     newVariant,
-  //   ]);
-  // };
 
   const addMoreVariant = (key: keyof CategoryFormValues) => {
     const currentList = values[key] as variant[] | undefined;
@@ -179,11 +161,27 @@ const CreateCategory = () => {
     setFieldValue(key, [...(currentList || []), newVariant]);
   };
 
+  // when category is selected
+  useEffect(() => {
+    if (showSelectedCategory) {
+      onToggle('isVariant');
+    }
+  }, [selectedCategory]);
+
   return (
     <>
       <PageBreadcrumb pageTitle="Category" />
       <FormCardWrapper title="Add New Category" className="max-w-full">
         <form onSubmit={handleSubmit}>
+          <Button
+            text={
+              showSelectedCategory ? selectedCategory?.name : 'Select Category'
+            }
+            variant="secondary"
+            className="mb-4"
+            onClick={openModal}
+          />
+
           <Row className="" column={2}>
             <Input
               type="text"
@@ -196,13 +194,6 @@ const CreateCategory = () => {
               formik={formik}
               isRequired
               errorMessage={getFormikErrorMessage('name', errors, touched)}
-            />
-
-            <Switch
-              label="Variant"
-              defaultChecked={toggle.isVariant}
-              onChange={() => onToggle('variant')}
-              isChecked={toggle.isVariant}
             />
           </Row>
 
@@ -310,7 +301,7 @@ const CreateCategory = () => {
             <Switch
               label="Specification Templates"
               defaultChecked={toggle.isSpecification}
-              onChange={() => onToggle('specification')}
+              onChange={() => onToggle('isSpecification')}
               isChecked={toggle.isSpecification}
             />
           </Row>
@@ -329,8 +320,8 @@ const CreateCategory = () => {
                   >
                     {/* specification Name */}
                     <Input
-                      id={`specificationTemplate[${index}].name`}
-                      name={`specificationTemplate[${index}].name`}
+                      id={`specificationTemplates[${index}].name`}
+                      name={`specificationTemplates[${index}].name`}
                       type="text"
                       placeholder="Enter specification name"
                       label="Specification Name"
@@ -339,7 +330,7 @@ const CreateCategory = () => {
                       formik={formik}
                       isRequired
                       errorMessage={getFormikErrorMessage(
-                        `specificationTemplate[${index}].name`,
+                        `specificationTemplates[${index}].name`,
                         errors,
                         touched
                       )}
@@ -425,6 +416,12 @@ const CreateCategory = () => {
           />
         </form>
       </FormCardWrapper>
+
+      <CategoryModal
+        isOpen={isOpen}
+        closeModal={closeModal}
+        categoryLoading={categoryLoading}
+      />
     </>
   );
 };
