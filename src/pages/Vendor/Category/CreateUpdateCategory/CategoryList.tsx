@@ -1,7 +1,6 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { Category } from './categoryHooks';
-import Breadcrumb from '../../../components/common/BreadCrumb';
+import Breadcrumb from '@components/common/BreadCrumb';
 import { useCategoryContext } from './CategoryContext';
 
 interface CategoryListProps {

@@ -1,0 +1,20 @@
+export type Category = {
+  id: string;
+  name: string;
+  media?: string[];
+  description?: string;
+  leaf?: boolean;
+  level?: number;
+  disabled?: boolean;
+  hasVariants?: boolean;
+  categoryId?: number;
+};
+
+export type Variant = {
+  _id: string;
+  name: string;
+  type: 'select' | 'text' | 'number' | string;
+  options?: string[];
+  isRequired: boolean;
+  displayOrder: number;
+};

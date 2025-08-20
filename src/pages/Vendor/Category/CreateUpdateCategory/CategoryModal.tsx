@@ -2,7 +2,7 @@ import React from 'react';
 
 import CategoryList from './CategoryList';
 
-import { Modal } from '../../../components/Modal';
+import { Modal } from '@components/Modal';
 
 interface CategoryModalProps {
   isOpen: boolean;

@@ -1,8 +1,9 @@
+import { useFetchCategoryHierarchyQuery } from '@store/vendor/category';
+import { useModal } from '@hooks/useModal';
+
 import { CategoryProvider } from './CategoryContext';
 import { Category } from './categoryHooks';
 import CreateCategory from './CreateCategory';
-import { useFetchCategoryHierarchyQuery } from '../../../store/vendor/category';
-import { useModal } from '../../../hooks/useModal';
 
 const index = () => {
   const { isOpen, openModal, closeModal } = useModal();

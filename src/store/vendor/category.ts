@@ -8,7 +8,6 @@ const extendedApi = api.injectEndpoints({
     //Create Category
     createCategory: builder.mutation({
       query: (categoryData) => {
-        console.log('🚀 ~ categoryData:', categoryData);
         const formData = new FormData();
 
         formData.append('name', categoryData?.name);
@@ -35,13 +34,21 @@ const extendedApi = api.injectEndpoints({
     }),
 
     // Get Category
-
     fetchCategoryHierarchy: builder.query({
       query: () => url.vendor.fetchCategoryHierarchy,
     }),
 
     fetchCategories: builder.query({
       query: () => url.vendor.fetchCategories,
+    }),
+
+    //View Categories
+
+    fetchCategoryVariants: builder.query({
+      query: (categoryId) => ({
+        url: url.vendor.fetchCategoryVariants(categoryId),
+        method: 'GET',
+      }),
     }),
   }),
 
@@ -52,4 +59,6 @@ export const {
   useCreateCategoryMutation,
   useFetchCategoryHierarchyQuery,
   useFetchCategoriesQuery,
+
+  useFetchCategoryVariantsQuery,
 } = extendedApi;

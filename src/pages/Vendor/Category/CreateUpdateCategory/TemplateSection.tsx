@@ -1,12 +1,12 @@
 import { useFormik } from 'formik';
 import { CategoryFormValues } from './CreateCategory';
-import SectionWrapper from '../../../components/Wrapper/SectionWrapper';
-import Row from '../../../components/Wrapper/Row';
-import Input from '../../../components/Input';
-import { getFormikErrorMessage } from '../../../utils/helpers';
-import MultiSelect from '../../../components/Input/MultiSelect';
-import Switch from '../../../components/Input/Switch';
-import Button from '../../../components/Button/Button';
+import SectionWrapper from '@components/Wrapper/SectionWrapper';
+import Row from '@components/Wrapper/Row';
+import Input from '@components/Input';
+import { getFormikErrorMessage } from '@utils/helpers';
+import MultiSelect from '@components/Input/MultiSelect';
+import Switch from '@components/Input/Switch';
+import Button from '@components/Button/Button';
 import { Plus } from 'lucide-react';
 
 export interface Variant {

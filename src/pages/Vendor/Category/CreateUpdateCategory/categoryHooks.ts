@@ -3,15 +3,17 @@ import { FormikHelpers } from 'formik';
 import { CategoryFormValues, ToggleState } from './CreateCategory';
 import * as Yup from 'yup';
 
-import { handleApiRequest } from '../../../utils/apiHandlers';
-import { useCreateCategoryMutation } from '../../../store/vendor/category';
+import { handleApiRequest } from '@utils/apiHandlers';
+import { useCreateCategoryMutation } from '@store/vendor/category';
+
 import {
   booleanSchema,
   descriptionSchema,
   dynamicNameSchema,
   mediaSchema,
   optionStringSchema,
-} from '../../../validation/commonSchemas';
+} from '@validation/commonSchemas';
+import { useNavigate } from 'react-router-dom';
 
 export interface Category {
   name: string;
@@ -19,6 +21,7 @@ export interface Category {
   _id: string;
 }
 
+// Category Validation Schema
 export const useCategoryValidationSchema = (toggle: ToggleState) => {
   return Yup.object({
     name: dynamicNameSchema('Category name'),
@@ -48,6 +51,7 @@ export const useCategoryValidationSchema = (toggle: ToggleState) => {
   });
 };
 
+//Category navigation hook => categories, breadcrumb path, handlenavigation, selection
 export function useCategoryNavigation(categories: Category[]) {
   const [path, setPath] = useState<Category[]>([]);
 
@@ -105,7 +109,7 @@ export function useCategoryNavigation(categories: Category[]) {
   };
 }
 
-//Category Submit logic hook
+//Category Submit logic hook (Api request for category submitssion)
 export const useCategorySubmit = () => {
   const [createCategory, { isLoading }] = useCreateCategoryMutation();
 
@@ -118,7 +122,9 @@ export const useCategorySubmit = () => {
     await handleApiRequest(requestFn, {
       successMessage: 'Category created successfully!',
       errorMessage: 'Failed to create category. Please try again.',
-      onSuccess: () => resetForm(),
+      onSuccess: () => {
+        resetForm();
+      },
     });
   };
 

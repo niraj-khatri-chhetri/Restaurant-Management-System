@@ -17,13 +17,13 @@ const DashboardLayout = React.lazy(() =>
 
 const VendorStepper = React.lazy(() => import('./pages/auth/vendor/index.tsx'));
 const CreateCategory = React.lazy(() =>
-  import('./pages/Vendor/Category/index.tsx')
+  import('./pages/Vendor/Category/CreateUpdateCategory/index.tsx')
 );
 const CreateProduct = React.lazy(() =>
   import('./pages/Vendor/Product/CreateProduct.tsx')
 );
 const ViewCategory = React.lazy(() =>
-  import('./pages/Vendor/Category/ViewCategory.tsx')
+  import('./pages/Vendor/Category/ViewCategories/ViewCategory.tsx')
 );
 
 const ProfilePage = React.lazy(() => import('./pages/auth/Profile'));

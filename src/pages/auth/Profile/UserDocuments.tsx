@@ -47,8 +47,6 @@ const Documents = () => {
     </div>
   );
 };
-// rs uploads/vendor_docs/bank_cheque_copy-1754988575459-477305876.jpg
-// wk uploads/vendor_docs/bank_cheque_copy-1754996337900-776203092.jpg
 
 const UserDocuments = () => {
   const { userData, isLoading } = useUserProfile();
@@ -135,31 +133,6 @@ const UserDocuments = () => {
             Edit
           </button>
         </div>
-
-        {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-          {documentFields.map((doc) => {
-            const existingImage = vendorDocs?.[doc?.id];
-            const imageUrl = getDocumentImageUrl(existingImage);
-            return (
-              <div
-                key={doc.id}
-                className="flex flex-col items-start p-4 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 shadow-sm"
-              >
-                <h5 className="mb-2 font-medium text-gray-800 dark:text-white/90">
-                  {doc.label}
-                </h5>
-
-                <Image
-                  imageUrl={imageUrl || ''}
-                  alt={doc.label}
-                  classes="h-52 w-full"
-                  hoverEffect
-                />
-              </div>
-            );
-          })}
-        </div> */}
-
         <Documents />
       </div>
 

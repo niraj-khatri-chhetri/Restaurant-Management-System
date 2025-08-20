@@ -9,7 +9,14 @@ interface ButtonProps {
   onClick?: () => void;
   type?: 'button' | 'submit' | 'reset';
   icon?: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'outline' | 'danger';
+  variant?:
+    | 'primary'
+    | 'lightPrimary'
+    | 'secondary'
+    | 'outline'
+    | 'danger'
+    | 'lightDanger'
+    | 'dark';
   size?: 'sm' | 'md' | 'lg';
   rounded?: 'none' | 'sm' | 'md' | 'lg' | 'full';
   disabled?: boolean;
@@ -34,9 +41,14 @@ const Button: React.FC<ButtonProps> = ({
 
   const variantClasses = {
     primary: 'bg-primary text-white hover:bg-primary-700',
+    lightPrimary:
+      'bg-primary-50 text-primary-500 hover:bg-primary-100 border border-primary-200',
     secondary: 'bg-gray-200 text-gray-800 hover:bg-gray-300',
     outline: 'border border-gray-400 text-gray-700 hover:bg-gray-100',
     danger: 'bg-red-600 text-white hover:bg-red-700',
+    lightDanger:
+      'bg-red-50 text-red-500 hover:bg-red-100 border border-red-200',
+    dark: 'bg-neutral-700 text-white hover:bg-neutral-900',
   };
 
   const sizeClasses = {
