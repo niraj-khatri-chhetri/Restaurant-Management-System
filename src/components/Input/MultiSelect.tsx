@@ -166,6 +166,7 @@
 
 // ###################################
 import React, { useState } from 'react';
+import { ErrorMessage, Label } from '../Input';
 
 interface Option {
   [key: string]: any;
@@ -178,6 +179,8 @@ interface MultiSelectProps {
   onChange?: (selected: Option[]) => void;
   disabled?: boolean;
   allowCustom?: boolean;
+  // 👇 Add this line
+  errorMessage?: string;
 }
 
 const MultiSelect: React.FC<MultiSelectProps> = ({
@@ -187,6 +190,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
   onChange,
   disabled = false,
   allowCustom = true,
+  errorMessage,
 }) => {
   const [options, setOptions] = useState<Option[]>(initialOptions);
   const [selectedOptions, setSelectedOptions] =
@@ -227,9 +231,11 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
 
   return (
     <div className="w-full">
-      <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+      {/* <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
         {label}
-      </label>
+      </label> */}
+
+      <Label label={label} isRequired={true} />
 
       <div className="relative">
         <div
@@ -268,38 +274,9 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
             }}
           />
         </div>
-
-        {/* {isOpen && (
-          <div className="absolute left-0 top-full mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 z-50">
-            {filteredOptions.length > 0 ? (
-              filteredOptions.map((option) => (
-                <div
-                  key={option.value}
-                  className={`cursor-pointer px-3 py-2 text-sm text-gray-800 hover:bg-gray-100 dark:text-white/90 dark:hover:bg-gray-800 ${
-                    selectedOptions.some((o) => o.value === option.value)
-                      ? 'bg-primary/10'
-                      : ''
-                  }`}
-                  onClick={() => handleSelect(option)}
-                >
-                  {option.text}
-                </div>
-              ))
-            ) : allowCustom && searchTerm.trim() ? (
-              <div
-                className="cursor-pointer px-3 py-2 text-sm text-primary-600 hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-900/20"
-                onClick={handleCreateOption}
-              >
-                ➕ Create "{searchTerm.trim()}"
-              </div>
-            ) : (
-              <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">
-                No options found
-              </div>
-            )}
-          </div>
-        )} */}
       </div>
+
+      <ErrorMessage errorMessage={errorMessage} />
     </div>
   );
 };

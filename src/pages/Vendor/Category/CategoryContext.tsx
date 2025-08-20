@@ -8,6 +8,7 @@ interface CategoryContextProps {
   handleBreadcrumbClick: (index: number) => void;
   resetToRoot: () => void;
   selectedCategory?: Category | null;
+  resetCategory?: () => void;
 }
 
 // Create context
@@ -32,6 +33,7 @@ export const CategoryProvider: React.FC<CategoryProviderProps> = ({
     handleBreadcrumbClick,
     resetToRoot,
     selectedCategory,
+    resetCategory,
   } = useCategoryNavigation(categories);
 
   return (
@@ -43,6 +45,7 @@ export const CategoryProvider: React.FC<CategoryProviderProps> = ({
         handleBreadcrumbClick,
         resetToRoot,
         selectedCategory,
+        resetCategory,
       }}
     >
       {children}

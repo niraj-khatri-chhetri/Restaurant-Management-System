@@ -1,10 +1,52 @@
 import { useEffect, useState } from 'react';
+import { FormikHelpers } from 'formik';
+import { CategoryFormValues, ToggleState } from './CreateCategory';
+import * as Yup from 'yup';
+
+import { handleApiRequest } from '../../../utils/apiHandlers';
+import { useCreateCategoryMutation } from '../../../store/vendor/category';
+import {
+  booleanSchema,
+  descriptionSchema,
+  dynamicNameSchema,
+  mediaSchema,
+  optionStringSchema,
+} from '../../../validation/commonSchemas';
 
 export interface Category {
   name: string;
   children?: Category[];
   _id: string;
 }
+
+export const useCategoryValidationSchema = (toggle: ToggleState) => {
+  return Yup.object({
+    name: dynamicNameSchema('Category name'),
+    description: descriptionSchema,
+    media: mediaSchema,
+    ...(toggle.isVariant && {
+      variantTemplates: Yup.array().of(
+        Yup.object({
+          name: dynamicNameSchema('Variant Name'),
+
+          type: Yup.string()
+            .oneOf(['select', 'radio', 'checkbox'], 'Invalid variant type')
+            .required('Variant type is required'),
+
+          options: optionStringSchema,
+
+          isRequired: booleanSchema,
+
+          displayOrder: Yup.number()
+            .typeError('Display order must be a number')
+            .integer('Display order must be an integer')
+            .min(1, 'Display order must be at least 1')
+            .required('Display order is required'),
+        })
+      ),
+    }),
+  });
+};
 
 export function useCategoryNavigation(categories: Category[]) {
   const [path, setPath] = useState<Category[]>([]);
@@ -16,7 +58,7 @@ export function useCategoryNavigation(categories: Category[]) {
     null
   );
 
-  // 🔑 Whenever categories update, reset state
+  //  Whenever categories update, reset state
   useEffect(() => {
     if (categories?.length) {
       setCurrentCategories(categories);
@@ -49,6 +91,8 @@ export function useCategoryNavigation(categories: Category[]) {
     setCurrentCategories(categories);
   };
 
+  const resetCategory = () => setSelectedCategory(null);
+
   return {
     path,
     currentCategories,
@@ -56,5 +100,27 @@ export function useCategoryNavigation(categories: Category[]) {
     handleBreadcrumbClick,
     resetToRoot,
     selectedCategory,
+    setSelectedCategory,
+    resetCategory,
   };
 }
+
+//Category Submit logic hook
+export const useCategorySubmit = () => {
+  const [createCategory, { isLoading }] = useCreateCategoryMutation();
+
+  const onSubmit = async (
+    values: CategoryFormValues,
+    { resetForm }: FormikHelpers<CategoryFormValues>
+  ) => {
+    const requestFn = () => createCategory(values).unwrap();
+
+    await handleApiRequest(requestFn, {
+      successMessage: 'Category created successfully!',
+      errorMessage: 'Failed to create category. Please try again.',
+      onSuccess: () => resetForm(),
+    });
+  };
+
+  return { onSubmit, isLoading };
+};

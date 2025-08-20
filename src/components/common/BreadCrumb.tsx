@@ -3,7 +3,7 @@ import React from 'react';
 
 export interface BreadcrumbProps<T> {
   path: T[];
-  getLabel: (item: T) => string; // generic label extractor
+  getLabel: (item: T) => string;
   onRootClick: () => void;
   onBreadcrumbClick: (index: number, item: T) => void;
   rootLabel?: string;

@@ -31,7 +31,8 @@ export const api = {
 
     //Create category
     createCategory: `${baseUrl}/category/create`,
-    fetchCategory: `${baseUrl}/category/heirarchy`,
+    fetchCategoryHierarchy: `${baseUrl}/category/list/heirarchy`,
+    fetchCategories: `${baseUrl}/category`,
 
     //UPDATE PROFILE
     updateProfile: `${baseUrl}/user/update`,

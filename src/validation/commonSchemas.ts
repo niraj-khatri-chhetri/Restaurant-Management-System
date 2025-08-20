@@ -3,7 +3,7 @@ import * as Yup from 'yup';
 export const firstNameSchema = Yup.string()
   .trim()
   .min(2, 'First name must be at least 2 characters')
-  .max(50, 'First name cannot be longer than 50 characters')
+  .max(20, 'First name cannot be longer than 20 characters')
   .required('First name is required');
 
 export const lastNameSchema = Yup.string()
@@ -56,3 +56,29 @@ export const confirmPasswordSchema = (passwordField: string = 'password') =>
 export const businessLicenseSchema = Yup.string().required(
   'Business license is required'
 );
+
+export const dynamicNameSchema = (type: string) =>
+  Yup.string().required(`${type} is required`);
+
+export const descriptionSchema = Yup.string()
+  .min(10, 'Description must be at least 10 characters')
+  .required('Description is required');
+
+export const mediaSchema = Yup.mixed<File>()
+  .required('Image is required')
+  .test('fileType', 'Unsupported File Format', (value) =>
+    value
+      ? ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(
+          value.type
+        )
+      : false
+  )
+  .test('fileSize', 'File too large (max 5MB)', (value) =>
+    value ? value.size <= 5 * 1024 * 1024 : false
+  );
+
+export const optionStringSchema = Yup.array()
+  .of(Yup.string().trim().required('Option cannot be empty'))
+  .min(1, 'At least one option is required');
+
+export const booleanSchema = Yup.boolean().required();

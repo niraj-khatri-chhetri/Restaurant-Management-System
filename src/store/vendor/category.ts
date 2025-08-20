@@ -36,12 +36,20 @@ const extendedApi = api.injectEndpoints({
 
     // Get Category
 
-    fetchCategory: builder.query({
-      query: () => url.vendor.fetchCategory,
+    fetchCategoryHierarchy: builder.query({
+      query: () => url.vendor.fetchCategoryHierarchy,
+    }),
+
+    fetchCategories: builder.query({
+      query: () => url.vendor.fetchCategories,
     }),
   }),
 
   overrideExisting: false,
 });
 
-export const { useCreateCategoryMutation, useFetchCategoryQuery } = extendedApi;
+export const {
+  useCreateCategoryMutation,
+  useFetchCategoryHierarchyQuery,
+  useFetchCategoriesQuery,
+} = extendedApi;

@@ -1,11 +1,16 @@
 import React, { useMemo } from 'react';
 import DataTable from '../../../components/DataTable/DataTable';
 import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
+import Image from '../../../components/Media/Image';
 import FormCardWrapper from '../../../components/Wrapper/FormCardWrapper';
-import DataTableTanstack from '../../../components/DataTable/DataTable';
 import { ColumnDef } from '@tanstack/react-table';
 import { Check, X } from 'lucide-react';
-import { useFetchCategoryQuery } from '../../../store/vendor/category';
+import {
+  useFetchCategoriesQuery,
+  useFetchCategoryHierarchyQuery,
+} from '../../../store/vendor/category';
+import BooleanBadge from '../../../components/DataTable/BooleanBadge';
+import { getDocumentImageUrl } from '../../../utils/helpers';
 
 // -------- types --------
 type Row = {
@@ -18,7 +23,7 @@ type Row = {
 };
 
 const ViewCategory = () => {
-  const { data, isLoading } = useFetchCategoryQuery({});
+  const { data, isLoading } = useFetchCategoriesQuery({});
 
   const columns = useMemo<ColumnDef<Row>[]>(
     () => [
@@ -46,49 +51,79 @@ const ViewCategory = () => {
       },
 
       {
-        accessorKey: 'children',
-        header: 'Children length',
-        accessorFn: (row: any) => row.children?.length || 0,
-
-        cell: ({ getValue }) => getValue(),
+        accessorKey: 'media',
+        header: 'Image',
+        cell: ({ getValue }) => {
+          console.log('🚀 ~ getValue:', getValue());
+          return (
+            <Image
+              classes="h-16 w-16 border rounded-md"
+              imageUrl={
+                typeof getValue()?.[0] === 'string'
+                  ? getDocumentImageUrl(getValue()[0]) || ''
+                  : ''
+              }
+              alt="preview"
+            />
+          );
+        },
       },
 
-      //  {
-      //    accessorKey: 'role',
-      //    header: 'Role',
-      //    cell: ({ getValue }) => (
-      //      <span className="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium dark:border-neutral-700">
-      //        {getValue<string>()}
-      //      </span>
-      //    ),
-      //  },
+      // {
+      //   accessorKey: 'description',
+      //   header: 'Description',
+      //   cell: ({ getValue }) => {
+      //     const [expanded, setExpanded] = React.useState(false);
+      //     const value = getValue<string>() || '';
+      //     const MAX_LENGTH = 50;
+
+      //     if (!value)
+      //       return <span className="text-gray-400 italic">No description</span>;
+
+      //     const isLong = value.length > MAX_LENGTH;
+      //     const text = expanded ? value : value.substring(0, MAX_LENGTH);
+
+      //     return (
+      //       <div className="flex items-center gap-1">
+      //         <span>
+      //           {text}
+      //           {!expanded && isLong && '...'}
+      //         </span>
+      //         {isLong && (
+      //           <button
+      //             className="text-primary-600 hover:underline text-xs font-medium"
+      //             onClick={() => setExpanded(!expanded)}
+      //           >
+      //             {expanded ? 'Show less' : 'Show more'}
+      //           </button>
+      //         )}
+      //       </div>
+      //     );
+      //   },
+      // },
       {
         accessorKey: 'leaf',
         header: 'Leaf',
-        cell: ({ getValue }) =>
-          getValue<string>() === 'true' ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-green-100 text-green-800 px-2 py-1 text-xs font-medium dark:bg-green-900/30 dark:text-green-300">
-              <Check className="h-3.5 w-3.5" /> True
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 px-2 py-1 text-xs font-medium dark:bg-rose-900/30 dark:text-rose-300">
-              <X className="h-3.5 w-3.5" /> False
-            </span>
-          ),
+        cell: ({ getValue }) => <BooleanBadge value={!!getValue()} />,
       },
-      //  {
-      //    accessorKey: 'createdAt',
-      //    header: 'Created',
-      //    cell: ({ getValue }) => formatDate(getValue<number>()),
-      //  },
+      {
+        accessorKey: 'level',
+        header: 'Level',
+        cell: ({ getValue }) => getValue(),
+      },
+      {
+        accessorKey: 'disabled',
+        header: 'Disabled',
+        cell: ({ getValue }) => <BooleanBadge value={!!getValue()} />,
+      },
     ],
     []
   );
   return (
     <>
       <PageBreadcrumb pageTitle="Category List" />
-      <DataTableTanstack
-        data={data?.data?.categories || []}
+      <DataTable
+        data={data?.data || []}
         columns={columns}
         isLoading={isLoading}
       />

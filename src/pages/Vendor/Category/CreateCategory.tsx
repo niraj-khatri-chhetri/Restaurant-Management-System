@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useFormik, FormikHelpers } from 'formik';
 import * as Yup from 'yup';
 
@@ -6,19 +6,35 @@ import PageBreadcrumb from '../../../components/common/PageBreadCrumb';
 import FormCardWrapper from '../../../components/Wrapper/FormCardWrapper';
 import Input from '../../../components/Input';
 import Button from '../../../components/Button/Button';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, Trash2 } from 'lucide-react';
 import { handleApiRequest } from '../../../utils/apiHandlers';
 import Row from '../../../components/Wrapper/Row';
 import Switch from '../../../components/Input/Switch';
-import SectionWrapper from '../../../components/Wrapper/SectionWrapper';
 import { getFormikErrorMessage } from '../../../utils/helpers';
-import MultiSelect from '../../../components/Input/MultiSelect';
 import { useCreateCategoryMutation } from '../../../store/vendor/category';
 import CategoryModal from './CategoryModal';
 import { useCategoryContext } from './CategoryContext';
 import { useToggle } from '../../../hooks/common/useToggle';
+import {
+  booleanSchema,
+  descriptionSchema,
+  dynamicNameSchema,
+  mediaSchema,
+  optionStringSchema,
+} from '../../../validation/commonSchemas';
+import TemplateSection from './TemplateSection';
+import clsx from 'clsx';
+import {
+  useCategorySubmit,
+  useCategoryValidationSchema,
+} from './categoryHooks';
 
-interface variant {
+export type ToggleState = {
+  isVariant: boolean;
+  isSpecification: boolean;
+};
+
+export interface variant {
   name: string;
   type?: string;
   options: string[];
@@ -26,7 +42,7 @@ interface variant {
   displayOrder: number;
 }
 
-interface CategoryFormValues {
+export interface CategoryFormValues {
   name: string;
   description: string;
   media: File | null;
@@ -49,60 +65,52 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
   closeModal,
   categoryLoading = false,
 }) => {
-  const [createCategory, { isLoading }] = useCreateCategoryMutation();
+  // const [createCategory, { isLoading }] = useCreateCategoryMutation();
 
-  const { selectedCategory } = useCategoryContext();
+  const { onSubmit, isLoading } = useCategorySubmit();
+
+  const { selectedCategory, resetCategory } = useCategoryContext();
 
   const showSelectedCategory =
     !!selectedCategory && (selectedCategory.children?.length ?? 0) === 0;
 
-  const { toggle, onToggle } = useToggle({
+  const { toggle, onToggle, setOff } = useToggle<ToggleState>({
     isVariant: false,
     isSpecification: false,
   });
 
-  const validationSchema = Yup.object({
-    name: Yup.string().required('Category name is required'),
-    description: Yup.string()
-      .min(10, 'Description must be at least 10 characters')
-      .required('Description is required'),
-    media: Yup.mixed<File>()
-      .required('Image is required')
-      .test('fileType', 'Unsupported File Format', (value) =>
-        value
-          ? ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(
-              value.type
-            )
-          : false
-      )
-      .test('fileSize', 'File too large (max 5MB)', (value) =>
-        value ? value.size <= 5 * 1024 * 1024 : false
-      ),
+  // const validationSchema = Yup.object({
+  //   name: dynamicNameSchema('Category name'),
+  //   description: descriptionSchema,
+  //   media: mediaSchema,
+  //   ...(toggle.isVariant && {
+  //     variantTemplates: Yup.array().of(
+  //       Yup.object({
+  //         name: dynamicNameSchema('Variant Name'),
 
-    ...(toggle.isVariant && {
-      variantTemplates: Yup.array().of(
-        Yup.object({
-          name: Yup.string().trim().required('Variant name is required'),
+  //         type: Yup.string()
+  //           .oneOf(['select', 'radio', 'checkbox'], 'Invalid variant type')
+  //           .required('Variant type is required'),
 
-          type: Yup.string()
-            .oneOf(['select', 'radio', 'checkbox'], 'Invalid variant type')
-            .required('Variant type is required'),
+  //         // options: Yup.array()
+  //         //   .of(Yup.string().trim().required('Option cannot be empty'))
+  //         //   .min(1, 'At least one option is required'),
 
-          options: Yup.array()
-            .of(Yup.string().trim().required('Option cannot be empty'))
-            .min(1, 'At least one option is required'),
+  //         options: optionStringSchema,
 
-          isRequired: Yup.boolean().required(),
+  //         isRequired: booleanSchema,
 
-          displayOrder: Yup.number()
-            .typeError('Display order must be a number')
-            .integer('Display order must be an integer')
-            .min(1, 'Display order must be at least 1')
-            .required('Display order is required'),
-        })
-      ),
-    }),
-  });
+  //         displayOrder: Yup.number()
+  //           .typeError('Display order must be a number')
+  //           .integer('Display order must be an integer')
+  //           .min(1, 'Display order must be at least 1')
+  //           .required('Display order is required'),
+  //       })
+  //     ),
+  //   }),
+  // });
+
+  const validationSchema = useCategoryValidationSchema(toggle);
 
   const createEmptyTemplate = (): variant => ({
     name: '',
@@ -123,18 +131,18 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
     ...(showSelectedCategory && { parent: selectedCategory?._id }),
   };
 
-  const onSubmit = async (
-    values: CategoryFormValues,
-    { resetForm }: FormikHelpers<CategoryFormValues>
-  ) => {
-    const requestFn = () => createCategory(values).unwrap();
+  // const onSubmit = async (
+  //   values: CategoryFormValues,
+  //   { resetForm }: FormikHelpers<CategoryFormValues>
+  // ) => {
+  //   const requestFn = () => createCategory(values).unwrap();
 
-    await handleApiRequest(requestFn, {
-      successMessage: 'Category created successfully!',
-      errorMessage: 'Failed to create category. Please try again.',
-      onSuccess: () => resetForm(),
-    });
-  };
+  //   await handleApiRequest(requestFn, {
+  //     successMessage: 'Category created successfully!',
+  //     errorMessage: 'Failed to create category. Please try again.',
+  //     onSuccess: () => resetForm(),
+  //   });
+  // };
 
   const formik = useFormik<CategoryFormValues>({
     enableReinitialize: true,
@@ -173,14 +181,60 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
       <PageBreadcrumb pageTitle="Category" />
       <FormCardWrapper title="Add New Category" className="max-w-full">
         <form onSubmit={handleSubmit}>
-          <Button
-            text={
-              showSelectedCategory ? selectedCategory?.name : 'Select Category'
-            }
-            variant="secondary"
-            className="mb-4"
-            onClick={openModal}
-          />
+          {/* <Row column={2} className="flex justify-between">
+            <Button
+              text={
+                showSelectedCategory
+                  ? selectedCategory?.name
+                  : 'Select Category'
+              }
+              className="mb-4"
+              variant="secondary"
+              onClick={openModal}
+            />
+
+            <span
+              onClick={() => {
+                resetCategory?.();
+                setOff('isVariant');
+              }}
+            >
+              <Trash2 className="h-10 w-10 text-red-500 border border-red-500 p-2 rounded-md cursor-pointer" />
+            </span>
+          </Row> */}
+          <Row column={2} className="mb-4">
+            <div
+              onClick={openModal}
+              className={clsx(
+                'flex items-center justify-between px-4 py-2 rounded-lg border shadow-sm cursor-pointer transition',
+                showSelectedCategory
+                  ? 'bg-primary-50 border-primary-200 hover:bg-primary-100'
+                  : 'bg-gray-50 border-gray-300 hover:bg-gray-100'
+              )}
+            >
+              <span
+                className={clsx(
+                  'text-base font-medium',
+                  showSelectedCategory ? 'text-primary-800' : 'text-gray-500'
+                )}
+              >
+                {showSelectedCategory
+                  ? selectedCategory?.name
+                  : 'Select Category'}
+              </span>
+
+              {showSelectedCategory && (
+                <Trash2
+                  className="h-5 w-5 text-red-500 cursor-pointer hover:text-red-600"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    resetCategory?.();
+                    setOff('isVariant');
+                  }}
+                />
+              )}
+            </div>
+          </Row>
 
           <Row className="" column={2}>
             <Input
@@ -196,10 +250,8 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
               errorMessage={getFormikErrorMessage('name', errors, touched)}
             />
           </Row>
-
           {/* Variant section */}
-
-          {toggle.isVariant && (
+          {/* {toggle.isVariant && (
             <SectionWrapper
               className="p-4 shadow-sm border rounded-xl mb-6"
               title="Variants"
@@ -210,7 +262,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                   column={2}
                   key={index}
                 >
-                  {/* Variant Name */}
                   <Input
                     id={`variantTemplates[${index}].name`}
                     name={`variantTemplates[${index}].name`}
@@ -228,7 +279,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                     )}
                   />
 
-                  {/* Variant Options */}
                   <MultiSelect
                     label="Variant Options"
                     options={[]} // your dynamic options here
@@ -253,7 +303,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                     )}
                   />
 
-                  {/* Is Required Toggle */}
                   <Switch
                     label="Is Required"
                     defaultChecked={variant.isRequired}
@@ -281,8 +330,17 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                 />
               </div>
             </SectionWrapper>
+          )} */}
+          {toggle.isVariant && (
+            <TemplateSection
+              title="Variants"
+              values={values.variantTemplates || []}
+              baseName="variantTemplates"
+              setFieldValue={setFieldValue}
+              formik={formik}
+              addTemplate={addMoreVariant}
+            />
           )}
-
           <Row column={2}>
             <Input
               id="media"
@@ -298,15 +356,16 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
               isRequired
               errorMessage={getFormikErrorMessage('media', errors, touched)}
             />
-            <Switch
-              label="Specification Templates"
-              defaultChecked={toggle.isSpecification}
-              onChange={() => onToggle('isSpecification')}
-              isChecked={toggle.isSpecification}
-            />
+            {showSelectedCategory && (
+              <Switch
+                label="Specification Templates"
+                defaultChecked={toggle.isSpecification}
+                onChange={() => onToggle('isSpecification')}
+                isChecked={toggle.isSpecification}
+              />
+            )}
           </Row>
-
-          {toggle.isSpecification && (
+          {/* {toggle.isSpecification && (
             <SectionWrapper
               className="p-4 bg-gray-50 border rounded-xl mb-6"
               title="specification"
@@ -318,7 +377,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                     column={2}
                     key={index}
                   >
-                    {/* specification Name */}
                     <Input
                       id={`specificationTemplates[${index}].name`}
                       name={`specificationTemplates[${index}].name`}
@@ -336,10 +394,9 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                       )}
                     />
 
-                    {/* specification Options */}
                     <MultiSelect
                       label="Specification Options"
-                      options={[]} // your dynamic options here
+                      options={[]} 
                       defaultSelected={specification.options.map((opt) => ({
                         value: opt,
                         text: opt,
@@ -361,7 +418,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                       )}
                     />
 
-                    {/* Is Required Toggle */}
                     <Switch
                       label="Is Required"
                       defaultChecked={specification.isRequired}
@@ -390,8 +446,18 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                 />
               </div>
             </SectionWrapper>
+          )} */}
+          {/* Specifications */}
+          {toggle.isSpecification && (
+            <TemplateSection
+              title="Specifications"
+              values={values.specificationTemplates || []}
+              baseName="specificationTemplates"
+              setFieldValue={setFieldValue}
+              formik={formik}
+              addTemplate={addMoreVariant}
+            />
           )}
-
           <Input
             type="textarea"
             name="description"
@@ -404,7 +470,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
             errorMessage={getFormikErrorMessage('description', errors, touched)}
             isRequired
           />
-
           <Button
             type="submit"
             loading={isLoading}

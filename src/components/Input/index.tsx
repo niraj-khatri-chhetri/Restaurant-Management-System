@@ -9,7 +9,7 @@ interface InputProps<T> {
   placeholder?: string;
   label?: string;
   type: 'text' | 'email' | 'password' | 'number' | 'file' | 'textarea' | 'time';
-  name: keyof T;
+  name: keyof T | string;
   id: string;
   icon?: React.ReactNode;
   disabled?: boolean;
@@ -23,6 +23,43 @@ interface InputProps<T> {
   previewMode?: boolean;
   existingImageUrl?: string;
 }
+
+const labelClass =
+  'block text-md mb-2 font-medium text-slate-700 dark:text-slate-200';
+
+export const Label = ({
+  label,
+  isRequired,
+  htmlFor,
+}: {
+  label: string | undefined;
+  isRequired?: boolean;
+  htmlFor?: string;
+}) => {
+  return (
+    label && (
+      <label htmlFor={htmlFor} className={labelClass}>
+        {label}
+        {isRequired && <span className="text-red-600 ml-1">*</span>}
+      </label>
+    )
+  );
+};
+
+export const ErrorMessage = ({
+  errorMessage,
+}: {
+  errorMessage: string | undefined;
+}) => {
+  return (
+    errorMessage && (
+      <div className="flex items-center gap-1 text-sm text-red-500 dark:text-red-400 mt-1">
+        <AlertCircle className="w-4 h-4" />
+        <span>{errorMessage}</span>
+      </div>
+    )
+  );
+};
 
 const InputField = <T extends Record<string, any>>({
   placeholder,
@@ -45,7 +82,6 @@ const InputField = <T extends Record<string, any>>({
   ...rest
 }: InputProps<T>) => {
   const { handleBlur } = formik;
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const { errorMessage = '', previewMode = false, existingImageUrl } = rest;
 
   const baseInputClasses =
@@ -65,27 +101,12 @@ const InputField = <T extends Record<string, any>>({
     : '';
 
   const inputClass = `${baseInputClasses} ${sizeClasses[size]} ${inputPadding} ${errorClass} ${className}`;
-  const labelClass =
-    'block text-md mb-2 font-medium text-slate-700 dark:text-slate-200';
+  // const labelClass =
+  //   'block text-md mb-2 font-medium text-slate-700 dark:text-slate-200';
 
   const commonProps = {
     id,
     name: name as string,
-    // onChange: (e: React.ChangeEvent<any>) => {
-    //   onChange(e);
-    //   if (type === 'file' && e.target.files?.[0] && previewMode) {
-    //     const file = e.target.files[0];
-    //     if (file.type.startsWith('image/')) {
-    //       const reader = new FileReader();
-    //       reader.onloadend = () => {
-    //         setImagePreview(reader.result as string);
-    //       };
-    //       reader.readAsDataURL(file);
-    //     } else {
-    //       setImagePreview(null);
-    //     }
-    //   }
-    // },
 
     onChange,
     onBlur: handleBlur,
@@ -104,37 +125,6 @@ const InputField = <T extends Record<string, any>>({
 
     if (type === 'file') {
       return (
-        // <div className="flex items-start gap-4">
-        //   <input
-        //     type="file"
-        //     {...commonProps}
-        //     accept="image/*"
-        //     className="block w-full text-sm cursor-pointer bg-gray-100 hover:bg-gray-200 text-slate-500 border border-slate-300 rounded-lg
-        //     file:mr-4 file:py-3 file:px-5 file:rounded-lg file:border-0 file:text-sm file:font-semibold
-        //     file:bg-gradient-to-r from-primary to-primary-300 file:text-white hover:file:from-primary hover:file:to-primary-300
-        //     focus:outline-none focus:ring-2 focus:ring-primary transition-colors duration-300 ease-in-out
-        //     dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-300 dark:border-slate-600"
-        //   />
-        //   {imagePreview && (
-        //     <div className="flex-shrink-0">
-        //       <img
-        //         src={imagePreview}
-        //         alt="Preview"
-        //         className="h-20 w-20 object-cover rounded-md border border-slate-300 dark:border-slate-600"
-        //       />
-        //     </div>
-        //   )}
-        //   {existingImageUrl && (
-        //     <div className="flex-shrink-0">
-        //       <img
-        //         src={existingImageUrl}
-        //         alt="Preview"
-        //         className="h-20 w-20 object-cover rounded-md border border-slate-300 dark:border-slate-600"
-        //       />
-        //     </div>
-        //   )}
-        // </div>
-
         <FileUploader
           id={id}
           name={name as string}
@@ -161,21 +151,25 @@ const InputField = <T extends Record<string, any>>({
 
   return (
     <div className="flex flex-col mb-4">
-      {label && (
+      {/* {label && (
         <label htmlFor={id} className={labelClass}>
           {label}
           {isRequired && <span className="text-red-600 ml-1">*</span>}
         </label>
-      )}
+      )} */}
+
+      <Label htmlFor={id} isRequired={isRequired} label={label} />
 
       {renderInput()}
 
-      {errorMessage && (
+      {/* {errorMessage && (
         <div className="flex items-center gap-1 text-sm text-red-500 dark:text-red-400 mt-1">
           <AlertCircle className="w-4 h-4" />
           <span>{errorMessage}</span>
         </div>
-      )}
+      )} */}
+
+      <ErrorMessage errorMessage={errorMessage} />
     </div>
   );
 };

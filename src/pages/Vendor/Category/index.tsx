@@ -1,13 +1,13 @@
 import { CategoryProvider } from './CategoryContext';
 import { Category } from './categoryHooks';
 import CreateCategory from './CreateCategory';
-import { useFetchCategoryQuery } from '../../../store/vendor/category';
+import { useFetchCategoryHierarchyQuery } from '../../../store/vendor/category';
 import { useModal } from '../../../hooks/useModal';
 
 const index = () => {
   const { isOpen, openModal, closeModal } = useModal();
 
-  const { data, isLoading: categoryLoading } = useFetchCategoryQuery(
+  const { data, isLoading: categoryLoading } = useFetchCategoryHierarchyQuery(
     undefined,
     { skip: !isOpen }
   );
