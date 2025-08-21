@@ -1,35 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ColumnDef,
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table';
-import {
-  ArrowUpDown,
-  ChevronLeft,
-  ChevronRight,
-  Check,
-  X,
-  Search,
-  Loader2,
-} from 'lucide-react';
+
 import { DataTableToolbar } from './DataToolbar';
 import { TableBody } from './TableBody';
 import { TableFooter } from './TableFooter';
 
 // -------- types --------
-type Row = {
-  id: string;
-  name: string;
-  email: string;
-  role: 'Admin' | 'Editor' | 'Viewer';
-  status: 'active' | 'inactive';
-  createdAt: number;
-};
 
 interface DataTableProps<T> {
   data: T[];
@@ -63,7 +46,6 @@ export default function DataTableTanstack<T>({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
-  console.log('🚀 ~ DataTableTanstack ~ table:', table.getState());
 
   // // ---- handlers ----
   // const removeSelected = () => {

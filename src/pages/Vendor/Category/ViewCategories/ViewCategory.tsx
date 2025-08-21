@@ -9,7 +9,7 @@ import {
 } from '@store/vendor/category';
 import BooleanBadge from '@components/DataTable/BooleanBadge';
 import { getDocumentImageUrl } from '@utils/helpers';
-import { Eye } from 'lucide-react';
+import { Edit, Eye, Trash2 } from 'lucide-react';
 import { useModal } from '@hooks/useModal';
 import { Category } from './types';
 import VariantModal from './VariantModal';
@@ -30,6 +30,10 @@ const ViewCategory: React.FC = () => {
     });
 
   const variantTemplates = categoryVariants?.data?.variantTemplates || [];
+
+  const handleCategoryUpdate = (data: Category) => {
+    navigate(`/dashboard/edit-category/${data?.categoryId}`);
+  };
 
   const columns = useMemo<ColumnDef<Category>[]>(
     () => [
@@ -99,8 +103,36 @@ const ViewCategory: React.FC = () => {
                 setSelectedCategory(row.original);
                 openModal();
               }}
+              className=" border rounded-md p-1 shadow-sm"
             >
-              <Eye className="h-7 w-6 text-primary cursor-pointer hover:text-primary-700 transition-all" />
+              <Eye className="h-7 w-7 text-primary cursor-pointer hover:text-primary-700 transition-all" />
+            </span>
+          </div>
+        ),
+      },
+
+      {
+        accessorKey: 'actions',
+        header: 'Actions',
+        cell: ({ row }) => (
+          <div className="flex justify-start gap-4 items-center">
+            <span
+              className="relative group border rounded-md p-1 shadow-sm"
+              onClick={() => handleCategoryUpdate(row.original)}
+            >
+              <Edit className="h-7 w-7 text-primary-500 cursor-pointer hover:text-primary-700 transition-all" />
+
+              {/* Tooltip (to the right) */}
+              <div
+                className="absolute left-full top-1/2 -translate-y-1/2 ml-2
+                        flex items-center gap-1
+                        bg-gray-800 text-white text-xs px-2 py-1 rounded 
+                        opacity-0 group-hover:opacity-100 transition-opacity 
+                        whitespace-nowrap shadow-lg"
+              >
+                <Edit className="h-3 w-3 text-white" />
+                <span>Edit</span>
+              </div>
             </span>
           </div>
         ),

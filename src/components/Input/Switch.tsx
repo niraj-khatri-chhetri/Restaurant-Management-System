@@ -5,6 +5,7 @@ interface SwitchProps {
   onChange?: () => void;
   color?: 'blue' | 'gray'; // Added prop to toggle color theme
   isChecked: boolean;
+  className?: string;
 }
 
 const Switch: React.FC<SwitchProps> = ({
@@ -14,6 +15,7 @@ const Switch: React.FC<SwitchProps> = ({
   onChange,
   isChecked,
   color = 'blue', // Default to blue color
+  className = '',
 }) => {
   const switchColors =
     color === 'blue'
@@ -38,7 +40,7 @@ const Switch: React.FC<SwitchProps> = ({
     <label
       className={`flex cursor-pointer select-none items-center gap-3 text-sm font-medium ${
         disabled ? 'text-gray-400' : 'text-gray-700 dark:text-gray-400'
-      }`}
+      } ${className}`}
       onClick={onChange}
     >
       <div className="relative">

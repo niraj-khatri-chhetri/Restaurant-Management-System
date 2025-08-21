@@ -22,6 +22,7 @@ interface InputProps<T> {
   errorMessage?: string;
   previewMode?: boolean;
   existingImageUrl?: string;
+  margin?: string;
 }
 
 const labelClass =
@@ -75,6 +76,7 @@ const InputField = <T extends Record<string, any>>({
   isRequired = false,
   className = '',
   size = 'md',
+  margin = 'mb-4',
 
   // errorMessage = '',
   // previewMode = false,
@@ -150,7 +152,7 @@ const InputField = <T extends Record<string, any>>({
   };
 
   return (
-    <div className="flex flex-col mb-4">
+    <div className={`flex flex-col ${margin}`}>
       {/* {label && (
         <label htmlFor={id} className={labelClass}>
           {label}

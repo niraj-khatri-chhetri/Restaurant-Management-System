@@ -43,6 +43,7 @@ export interface CategoryFormValues {
   variantTemplates?: variant[];
   specificationTemplates?: variant[];
   parent?: string;
+  categoryId?: number;
 }
 
 interface CreateCategoryProps {
@@ -50,6 +51,7 @@ interface CreateCategoryProps {
   openModal: () => void;
   closeModal: () => void;
   categoryLoading?: boolean;
+  formData: CategoryFormValues;
 }
 
 const CreateCategory: React.FC<CreateCategoryProps> = ({
@@ -57,10 +59,21 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
   openModal,
   closeModal,
   categoryLoading = false,
+  formData,
 }) => {
-  const { onSubmit, isLoading } = useCategorySubmit();
-
   const { selectedCategory, resetCategory } = useCategoryContext();
+
+  const { onSubmit, isLoading, updateCategoryLoading } = useCategorySubmit({
+    categoryId: formData?.categoryId,
+    resetCategory,
+  });
+
+  // when category is selected
+  useEffect(() => {
+    if (showSelectedCategory || formData) {
+      onToggle('isVariant');
+    }
+  }, [selectedCategory, formData]);
 
   const showSelectedCategory =
     !!selectedCategory && (selectedCategory.children?.length ?? 0) === 0;
@@ -81,13 +94,21 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
   });
 
   const initialValues: CategoryFormValues = {
-    name: '',
-    description: '',
+    name: formData?.name || '',
+    description: formData?.description || '',
     media: null,
     ...(toggle.isVariant && { variantTemplates: [createEmptyTemplate()] }),
+
+    ...(formData &&
+      formData?.variantTemplates &&
+      formData?.variantTemplates.length > 0 && {
+        variantTemplates: formData?.variantTemplates,
+      }),
+
     ...(toggle.isSpecification && {
       specificationTemplates: [createEmptyTemplate()],
     }),
+
     ...(showSelectedCategory && { parent: selectedCategory?._id }),
   };
 
@@ -116,51 +137,46 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
     setFieldValue(key, [...(currentList || []), newVariant]);
   };
 
-  // when category is selected
-  useEffect(() => {
-    if (showSelectedCategory) {
-      onToggle('isVariant');
-    }
-  }, [selectedCategory]);
-
   return (
     <>
       <PageBreadcrumb pageTitle="Category" />
       <FormCardWrapper title="Add New Category" className="max-w-full">
         <form onSubmit={handleSubmit}>
-          <Row column={2} className="mb-4">
-            <div
-              onClick={openModal}
-              className={clsx(
-                'flex items-center justify-between px-4 py-2 rounded-lg border shadow-sm cursor-pointer transition',
-                showSelectedCategory
-                  ? 'bg-primary-50 border-primary-200 hover:bg-primary-100'
-                  : 'bg-gray-50 border-gray-300 hover:bg-gray-100'
-              )}
-            >
-              <span
+          {!formData && (
+            <Row column={2} className="mb-4">
+              <div
+                onClick={openModal}
                 className={clsx(
-                  'text-base font-medium',
-                  showSelectedCategory ? 'text-primary-800' : 'text-gray-500'
+                  'flex items-center justify-between px-4 py-2 rounded-lg border shadow-sm cursor-pointer transition',
+                  showSelectedCategory
+                    ? 'bg-primary-50 border-primary-200 hover:bg-primary-100'
+                    : 'bg-gray-50 border-gray-300 hover:bg-gray-100'
                 )}
               >
-                {showSelectedCategory
-                  ? selectedCategory?.name
-                  : 'Select Category'}
-              </span>
-
-              {showSelectedCategory && (
-                <Trash2
-                  className="h-5 w-5 text-red-500 cursor-pointer hover:text-red-600"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    resetCategory?.();
-                    setOff('isVariant');
-                  }}
-                />
-              )}
-            </div>
-          </Row>
+                <span
+                  className={clsx(
+                    'text-base font-medium',
+                    showSelectedCategory ? 'text-primary-800' : 'text-gray-500'
+                  )}
+                >
+                  {showSelectedCategory
+                    ? selectedCategory?.name
+                    : 'Select Category'}
+                </span>
+                {showSelectedCategory && (
+                  <Trash2
+                    className="h-5 w-5 text-red-500 cursor-pointer hover:text-red-600"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      resetCategory?.();
+                      setOff('isVariant');
+                    }}
+                  />
+                )}
+                ks
+              </div>
+            </Row>
+          )}
 
           <Row className="" column={2}>
             <Input
@@ -238,9 +254,9 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
           />
           <Button
             type="submit"
-            loading={isLoading}
+            loading={!formData ? isLoading : updateCategoryLoading}
             variant="primary"
-            text="Submit"
+            text={!formData ? 'Submit' : 'Update'}
             className="mt-2"
             icon={<ArrowRight className="w-5 h-5" />}
             rounded="full"

@@ -141,6 +141,10 @@ const App = () => {
               element={<CreateCategory />}
               path="/dashboard/create-category"
             />
+            <Route
+              element={<CreateCategory />}
+              path="/dashboard/edit-category/:categoryId"
+            />
             <Route element={<ViewCategory />} path="/dashboard/categories" />
             <Route
               element={<CreateProduct />}

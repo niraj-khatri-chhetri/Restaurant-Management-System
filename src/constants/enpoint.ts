@@ -34,6 +34,14 @@ export const api = {
     fetchCategoryHierarchy: `${baseUrl}/category/list/heirarchy`,
     fetchCategories: `${baseUrl}/category`,
 
+    //Fetch Category
+    fetchCategoryById: (categoryId: number) =>
+      `${baseUrl}/category/${categoryId}`,
+
+    //Update Category
+    updateCategory: (categoryId: number) =>
+      `${baseUrl}/category/${categoryId}/update`,
+
     //View Categories
     fetchCategoryVariants: (categoryId: number) =>
       `${baseUrl}/category/${categoryId}/variants`,

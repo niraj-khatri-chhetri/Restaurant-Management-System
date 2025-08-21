@@ -38,7 +38,7 @@ export function TableFooter({ table, dense, setDense }: any) {
             type="checkbox"
             checked={dense}
             onChange={(e) => setDense(e.target.checked)}
-            className="h-4 w-4"
+            className="h-4 w-4 bg-primary"
           />
           Dense
         </label>

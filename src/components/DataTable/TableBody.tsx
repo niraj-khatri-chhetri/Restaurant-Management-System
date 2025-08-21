@@ -7,7 +7,7 @@ export function TableBody({ table, columns, loading, dense }: any) {
       <table className={`w-full table-auto ${dense ? 'text-sm' : 'text-base'}`}>
         <thead className="bg-neutral-100/80 dark:bg-neutral-900/60 sticky top-0 backdrop-blur">
           {table.getHeaderGroups().map((hg: any) => (
-            <tr key={hg.id}>
+            <tr key={hg?.id}>
               {hg.headers.map((header: any) => (
                 <th
                   key={header.id}

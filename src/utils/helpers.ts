@@ -2,11 +2,36 @@ import { FormikProps } from 'formik';
 import Toast from '../components/Toast/Toast';
 import { FormikErrors, FormikTouched, getIn } from 'formik';
 
+// export const createFormData = (data: Record<string, any>): FormData => {
+//   const formData = new FormData();
+//   Object.entries(data).forEach(([key, value]) => {
+//     formData.append(key, value);
+//   });
+//   return formData;
+// };
+
+/**
+ * Converts an object into FormData.
+ * Handles nested objects/arrays via JSON.stringify
+ */
 export const createFormData = (data: Record<string, any>): FormData => {
   const formData = new FormData();
+
   Object.entries(data).forEach(([key, value]) => {
-    formData.append(key, value);
+    if (value === null || value === undefined) return;
+
+    if (
+      typeof value === 'object' &&
+      !(value instanceof File) &&
+      !(value instanceof Blob)
+    ) {
+      // stringify objects/arrays except File/Blob
+      formData.append(key, JSON.stringify(value));
+    } else {
+      formData.append(key, value);
+    }
   });
+
   return formData;
 };
 

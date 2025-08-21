@@ -1,17 +1,27 @@
-import { useFetchCategoryHierarchyQuery } from '@store/vendor/category';
+import {
+  useFetchCategoryByIdQuery,
+  useFetchCategoryHierarchyQuery,
+} from '@store/vendor/category';
 import { useModal } from '@hooks/useModal';
 
 import { CategoryProvider } from './CategoryContext';
 import { Category } from './categoryHooks';
 import CreateCategory from './CreateCategory';
+import { useParams } from 'react-router-dom';
 
 const index = () => {
+  const { categoryId } = useParams();
+
   const { isOpen, openModal, closeModal } = useModal();
 
   const { data, isLoading: categoryLoading } = useFetchCategoryHierarchyQuery(
     undefined,
     { skip: !isOpen }
   );
+
+  const { data: formData } = useFetchCategoryByIdQuery(categoryId!, {
+    skip: !categoryId,
+  });
 
   const categories: Category[] = data?.data?.categories ?? [];
 
@@ -22,6 +32,7 @@ const index = () => {
         openModal={openModal}
         closeModal={closeModal}
         categoryLoading={categoryLoading}
+        formData={formData?.data} // Update category data
       />
     </CategoryProvider>
   );

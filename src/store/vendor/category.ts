@@ -8,6 +8,34 @@ const extendedApi = api.injectEndpoints({
     //Create Category
     createCategory: builder.mutation({
       query: (categoryData) => {
+        // const formData = new FormData();
+
+        // formData.append('name', categoryData?.name);
+        // formData.append('description', categoryData?.description);
+        // formData.append('media', categoryData?.media);
+        // if (categoryData?.variantTemplates) {
+        //   formData.append(
+        //     'variantTemplates',
+        //     JSON.stringify(categoryData?.variantTemplates)
+        //   );
+        // }
+
+        // if (categoryData?.parent) {
+        //   formData.append('parent', categoryData?.parent);
+        // }
+
+        return {
+          url: url.vendor.createCategory,
+          method: 'POST',
+          body: createFormData(categoryData),
+        };
+      },
+      invalidatesTags: ['vendor/category'],
+    }),
+
+    //Update Category
+    UpdateCategory: builder.mutation({
+      query: (categoryData) => {
         const formData = new FormData();
 
         formData.append('name', categoryData?.name);
@@ -25,12 +53,18 @@ const extendedApi = api.injectEndpoints({
         }
 
         return {
-          url: url.vendor.createCategory,
-          method: 'POST',
+          url: url.vendor.updateCategory(categoryData?.categoryId),
+          method: 'PUT',
           body: formData,
         };
       },
       invalidatesTags: ['vendor/category'],
+    }),
+
+    //Fetch Category
+
+    fetchCategoryById: builder.query({
+      query: (categoryId) => url.vendor.fetchCategoryById(categoryId),
     }),
 
     // Get Category
@@ -57,8 +91,10 @@ const extendedApi = api.injectEndpoints({
 
 export const {
   useCreateCategoryMutation,
+  useUpdateCategoryMutation,
   useFetchCategoryHierarchyQuery,
   useFetchCategoriesQuery,
 
   useFetchCategoryVariantsQuery,
+  useFetchCategoryByIdQuery,
 } = extendedApi;

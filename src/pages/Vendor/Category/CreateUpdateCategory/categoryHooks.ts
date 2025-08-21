@@ -4,7 +4,10 @@ import { CategoryFormValues, ToggleState } from './CreateCategory';
 import * as Yup from 'yup';
 
 import { handleApiRequest } from '@utils/apiHandlers';
-import { useCreateCategoryMutation } from '@store/vendor/category';
+import {
+  useCreateCategoryMutation,
+  useUpdateCategoryMutation,
+} from '@store/vendor/category';
 
 import {
   booleanSchema,
@@ -13,12 +16,12 @@ import {
   mediaSchema,
   optionStringSchema,
 } from '@validation/commonSchemas';
-import { useNavigate } from 'react-router-dom';
 
 export interface Category {
   name: string;
   children?: Category[];
   _id: string;
+  description?: string;
 }
 
 // Category Validation Schema
@@ -110,23 +113,38 @@ export function useCategoryNavigation(categories: Category[]) {
 }
 
 //Category Submit logic hook (Api request for category submitssion)
-export const useCategorySubmit = () => {
+export const useCategorySubmit = ({
+  categoryId,
+  resetCategory,
+}: {
+  categoryId: number | undefined;
+  resetCategory?: () => void;
+}) => {
   const [createCategory, { isLoading }] = useCreateCategoryMutation();
+  const [updateCategory, { isLoading: updateCategoryLoading }] =
+    useUpdateCategoryMutation();
 
   const onSubmit = async (
     values: CategoryFormValues,
     { resetForm }: FormikHelpers<CategoryFormValues>
   ) => {
-    const requestFn = () => createCategory(values).unwrap();
+    let requestFn;
+
+    if (!categoryId) {
+      requestFn = () => createCategory(values).unwrap();
+    } else {
+      requestFn = () => updateCategory({ ...values, categoryId });
+    }
 
     await handleApiRequest(requestFn, {
       successMessage: 'Category created successfully!',
       errorMessage: 'Failed to create category. Please try again.',
       onSuccess: () => {
         resetForm();
+        resetCategory?.();
       },
     });
   };
 
-  return { onSubmit, isLoading };
+  return { onSubmit, isLoading, updateCategoryLoading };
 };
