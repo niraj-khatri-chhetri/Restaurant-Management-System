@@ -70,7 +70,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
 
   // when category is selected
   useEffect(() => {
-    if (showSelectedCategory || formData) {
+    if (showSelectedCategory || formData?.variantTemplates?.length) {
       onToggle('isVariant');
     }
   }, [selectedCategory, formData]);
@@ -97,13 +97,17 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
     name: formData?.name || '',
     description: formData?.description || '',
     media: null,
-    ...(toggle.isVariant && { variantTemplates: [createEmptyTemplate()] }),
+    // ...(toggle.isVariant && { variantTemplates: [createEmptyTemplate()] }),
 
-    ...(formData &&
-      formData?.variantTemplates &&
-      formData?.variantTemplates.length > 0 && {
-        variantTemplates: formData?.variantTemplates,
-      }),
+    // ...(formData &&
+    //   formData?.variantTemplates &&
+    //   formData?.variantTemplates.length > 0 && {
+    //     variantTemplates: formData?.variantTemplates,
+    //   }),
+
+    ...(formData?.variantTemplates?.length
+      ? { variantTemplates: formData.variantTemplates }
+      : toggle.isVariant && { variantTemplates: [createEmptyTemplate()] }),
 
     ...(toggle.isSpecification && {
       specificationTemplates: [createEmptyTemplate()],
@@ -122,6 +126,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
   });
   const { handleSubmit, handleChange, values, errors, touched, setFieldValue } =
     formik;
+  console.log('🚀 ~ CreateCategory ~ errors:', errors);
 
   const addMoreVariant = (key: keyof CategoryFormValues) => {
     const currentList = values[key] as variant[] | undefined;
@@ -135,6 +140,16 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
     };
 
     setFieldValue(key, [...(currentList || []), newVariant]);
+  };
+
+  const removeVariant = (key: keyof CategoryFormValues, index: number) => {
+    const currentVariants = values[key] as variant[] | undefined;
+
+    const filteredVariants = (currentVariants || []).filter(
+      (_: any, variantIndex: number) => index !== variantIndex
+    );
+
+    setFieldValue(key, filteredVariants);
   };
 
   return (
@@ -173,7 +188,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                     }}
                   />
                 )}
-                ks
               </div>
             </Row>
           )}
@@ -202,6 +216,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
               setFieldValue={setFieldValue}
               formik={formik}
               addTemplate={addMoreVariant}
+              removeVariant={removeVariant}
             />
           )}
           <Row column={2}>
@@ -238,6 +253,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
               setFieldValue={setFieldValue}
               formik={formik}
               addTemplate={addMoreVariant}
+              removeVariant={removeVariant}
             />
           )}
           <Input

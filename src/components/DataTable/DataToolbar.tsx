@@ -27,17 +27,18 @@ export function DataTableToolbar({
           Delete Selected
         </button> */}
 
-        <Button
+        {/* <Button
           variant="lightDanger"
           type="button"
           text="Delete Selected"
           icon={<Trash2 className="h-5 w-5" />}
-        />
+        /> */}
 
         {handleNavigation && (
           <Button
             variant="primary"
             type="button"
+            rounded="full"
             text="Add Category"
             onClick={handleNavigation}
             icon={<Plus className="h-5 w-5" />}

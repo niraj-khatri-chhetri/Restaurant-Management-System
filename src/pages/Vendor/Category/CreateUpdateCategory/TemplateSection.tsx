@@ -24,6 +24,7 @@ interface TemplateSectionProps {
   setFieldValue: (field: string, value: any) => void;
   formik: ReturnType<typeof useFormik<CategoryFormValues>>;
   addTemplate: (key: keyof CategoryFormValues) => void;
+  removeVariant: (key: keyof CategoryFormValues, index: number) => void;
 }
 
 const TemplateSection: React.FC<TemplateSectionProps> = ({
@@ -33,21 +34,29 @@ const TemplateSection: React.FC<TemplateSectionProps> = ({
   setFieldValue,
   formik,
   addTemplate,
+  removeVariant,
 }) => {
   const { errors, touched } = formik;
 
   return (
     <SectionWrapper
-      className="p-4 shadow-sm border rounded-xl mb-6"
+      className="lg:p-4 p-2 shadow-sm border rounded-xl mb-6"
       title={title}
     >
-      <Row column={2}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:p-6 lg:p-2">
         {values.map((item, index) => (
           <Row
-            className="mb-4 relative border-primary-200  rounded-md bg-primary-50 border p-4"
+            className="mb-4 relative rounded-md bg-gray-50 border p-4"
             column={1}
             key={index}
           >
+            <span
+              onClick={() => removeVariant(baseName, index)}
+              className=" border rounded-md shadow-sm p-1.5 bg-white absolute top-2 right-2"
+            >
+              <Trash2 className="h-5 w-5 text-red-500 transition-all cursor-pointer hover:text-red-700" />
+            </span>
+
             <Row column={2}>
               {/* Name */}
               <Input
@@ -86,7 +95,10 @@ const TemplateSection: React.FC<TemplateSectionProps> = ({
             <MultiSelect
               label={`${title} Options`}
               options={[]}
-              value={item.options.map((opt) => ({ value: opt, text: opt }))}
+              value={(item.options || []).map((opt) => ({
+                value: opt,
+                text: opt,
+              }))}
               onChange={(selectedOptions) =>
                 setFieldValue(
                   `${baseName}[${index}].options`,
@@ -103,14 +115,12 @@ const TemplateSection: React.FC<TemplateSectionProps> = ({
             {/* Options */}
           </Row>
         ))}
-      </Row>
-
-      <div className="ml-auto">
+      </div>
+      <div className="sm:p-6 lg:p-2">
         <Button
           type="button"
           text="Add more"
           variant="primary"
-          className="mt-2"
           size="sm"
           icon={<Plus className="w-5 h-5" />}
           rounded="full"

@@ -16,6 +16,7 @@ import {
   mediaSchema,
   optionStringSchema,
 } from '@validation/commonSchemas';
+import { useNavigate } from 'react-router-dom';
 
 export interface Category {
   name: string;
@@ -124,6 +125,8 @@ export const useCategorySubmit = ({
   const [updateCategory, { isLoading: updateCategoryLoading }] =
     useUpdateCategoryMutation();
 
+  const navigate = useNavigate();
+
   const onSubmit = async (
     values: CategoryFormValues,
     { resetForm }: FormikHelpers<CategoryFormValues>
@@ -142,6 +145,7 @@ export const useCategorySubmit = ({
       onSuccess: () => {
         resetForm();
         resetCategory?.();
+        navigate('/dashboard/categories');
       },
     });
   };

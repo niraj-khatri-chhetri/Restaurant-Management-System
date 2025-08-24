@@ -171,7 +171,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
 
       <div className="relative">
         <div
-          className="flex flex-wrap items-center gap-1 rounded-lg border border-gray-300 bg-white py-1.5 pl-3 pr-8 shadow-sm dark:border-gray-700 dark:bg-gray-900 cursor-text"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-300 bg-white py-1.5 pl-3 pr-8 shadow-sm dark:border-gray-700 dark:bg-gray-900 cursor-text"
           onClick={() => !disabled}
         >
           {value.map((option) => (

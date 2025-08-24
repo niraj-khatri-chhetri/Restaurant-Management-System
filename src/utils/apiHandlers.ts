@@ -19,8 +19,14 @@ export const handleApiRequest = async <T>(
 
   try {
     const data = await request();
+    console.log('🚀 ~ handleApiRequest ~ data:', data);
 
-    if (successMessage) {
+    if (data?.error) {
+      throw new Error(data?.error);
+    }
+    console.log('🚀 ~ handleApiRequest ~ data:', data);
+
+    if (data?.data?.success && successMessage) {
       Toast.success({ message: successMessage });
     }
 

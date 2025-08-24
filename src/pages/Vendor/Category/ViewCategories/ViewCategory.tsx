@@ -4,20 +4,35 @@ import PageBreadcrumb from '@components/common/PageBreadCrumb';
 import Image from '@components/Media/Image';
 import { ColumnDef } from '@tanstack/react-table';
 import {
+  useDeleteCategoryMutation,
   useFetchCategoriesQuery,
   useFetchCategoryVariantsQuery,
 } from '@store/vendor/category';
 import BooleanBadge from '@components/DataTable/BooleanBadge';
 import { getDocumentImageUrl } from '@utils/helpers';
 import { Edit, Eye, Trash2 } from 'lucide-react';
-import { useModal } from '@hooks/useModal';
+import { useDataOverlay, useModal } from '@hooks/useModal';
 import { Category } from './types';
 import VariantModal from './VariantModal';
 import { useNavigate } from 'react-router-dom';
+import { handleApiRequest } from '@utils/apiHandlers';
+import DeleteModal from '@components/Modal/DeleteModal';
 
 const ViewCategory: React.FC = () => {
   const navigate = useNavigate();
-  const { data, isLoading } = useFetchCategoriesQuery({});
+
+  const [pagination, setPagination] = useState({
+    pageIndex: 0, // react-table is 0-based
+    pageSize: 5,
+  });
+
+  const { overlay, openOverlay, closeOverlay } = useDataOverlay();
+  console.log('🚀 ~ ViewCategory ~ overlay:', overlay);
+
+  const { data, isLoading } = useFetchCategoriesQuery({
+    page: pagination.pageIndex + 1, // backend is 1-based
+    limit: pagination.pageSize,
+  });
 
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null
@@ -29,30 +44,53 @@ const ViewCategory: React.FC = () => {
       skip: !isOpen,
     });
 
+  const [deleteCategory, { isLoading: deleteLoading }] =
+    useDeleteCategoryMutation();
+
   const variantTemplates = categoryVariants?.data?.variantTemplates || [];
 
   const handleCategoryUpdate = (data: Category) => {
     navigate(`/dashboard/edit-category/${data?.categoryId}`);
   };
 
+  const onDelete = async (category: Category) => {
+    setSelectedCategory(category);
+    openOverlay(category, 'delete');
+  };
+
+  const handleDeleteCategory = () => {
+    const requestFn = () => deleteCategory(selectedCategory?.categoryId);
+    const options = {
+      successMessage: 'Category deleted successfully',
+      errorMessage: 'Category deletion failed. Please try again later',
+      onSuccess: () => closeOverlay('delete'),
+    };
+    handleApiRequest(requestFn, options);
+  };
+
   const columns = useMemo<ColumnDef<Category>[]>(
     () => [
+      // {
+      //   id: 'select',
+      //   header: ({ table }) => (
+      //     <input
+      //       type="checkbox"
+      //       checked={table.getIsAllPageRowsSelected()}
+      //       onChange={table.getToggleAllPageRowsSelectedHandler()}
+      //     />
+      //   ),
+      //   cell: ({ row }) => (
+      //     <input
+      //       type="checkbox"
+      //       checked={row.getIsSelected()}
+      //       onChange={row.getToggleSelectedHandler()}
+      //     />
+      //   ),
+      // },
       {
-        id: 'select',
-        header: ({ table }) => (
-          <input
-            type="checkbox"
-            checked={table.getIsAllPageRowsSelected()}
-            onChange={table.getToggleAllPageRowsSelectedHandler()}
-          />
-        ),
-        cell: ({ row }) => (
-          <input
-            type="checkbox"
-            checked={row.getIsSelected()}
-            onChange={row.getToggleSelectedHandler()}
-          />
-        ),
+        id: 'S.N.',
+        header: 'S.N.',
+        cell: ({ row }) => row.index + 1,
       },
       {
         accessorKey: 'name',
@@ -105,7 +143,7 @@ const ViewCategory: React.FC = () => {
               }}
               className=" border rounded-md p-1 shadow-sm"
             >
-              <Eye className="h-7 w-7 text-primary cursor-pointer hover:text-primary-700 transition-all" />
+              <Eye className="h-6 w-6 text-primary cursor-pointer hover:text-primary-700 transition-all" />
             </span>
           </div>
         ),
@@ -115,12 +153,30 @@ const ViewCategory: React.FC = () => {
         accessorKey: 'actions',
         header: 'Actions',
         cell: ({ row }) => (
-          <div className="flex justify-start gap-4 items-center">
+          <div className="flex justify-start gap-2 items-center">
             <span
-              className="relative group border rounded-md p-1 shadow-sm"
+              className="relative group border rounded-md p-1 shadow-sm bg-gray-50"
               onClick={() => handleCategoryUpdate(row.original)}
             >
-              <Edit className="h-7 w-7 text-primary-500 cursor-pointer hover:text-primary-700 transition-all" />
+              <Edit className="h-5 w-5 text-primary-500  cursor-pointer hover:text-primary-700 transition-all" />
+
+              {/* Tooltip (to the right) */}
+              <div
+                className="absolute right-full top-1/2 -translate-y-1/2 mr-2
+                        flex items-center gap-1
+                        bg-gray-800 text-white text-xs px-2 py-1 rounded 
+                        opacity-0 group-hover:opacity-100 transition-opacity 
+                        whitespace-nowrap shadow-lg"
+              >
+                <Edit className="h-3 w-3 text-white" />
+                <span>Edit</span>
+              </div>
+            </span>
+            <span
+              className="relative group border rounded-md p-1 shadow-sm bg-gray-50"
+              onClick={() => onDelete(row.original)}
+            >
+              <Trash2 className="h-6 w-6 text-red-500 cursor-pointer hover:text-red-700 transition-all" />
 
               {/* Tooltip (to the right) */}
               <div
@@ -130,8 +186,8 @@ const ViewCategory: React.FC = () => {
                         opacity-0 group-hover:opacity-100 transition-opacity 
                         whitespace-nowrap shadow-lg"
               >
-                <Edit className="h-3 w-3 text-white" />
-                <span>Edit</span>
+                <Trash2 className="h-3 w-3 text-white" />
+                <span>Delete</span>
               </div>
             </span>
           </div>
@@ -146,11 +202,20 @@ const ViewCategory: React.FC = () => {
   return (
     <>
       <PageBreadcrumb pageTitle="Category List" />
+
       <DataTable
         data={data?.data || []}
         columns={columns}
         isLoading={isLoading}
         handleNavigation={handleNavigation}
+        //pagination
+        manualPagination
+        state={{ pagination }}
+        onPaginationChange={setPagination}
+        pageCount={Math.ceil(
+          (data?.pagination.total || 0) / pagination.pageSize
+        )} //  backend total
+        totalItems={data?.pagination.total || 0} //  pass total
       />
 
       <VariantModal
@@ -158,6 +223,13 @@ const ViewCategory: React.FC = () => {
         isOpen={isOpen}
         variantLoading={variantLoading}
         variantTemplates={variantTemplates}
+      />
+
+      <DeleteModal
+        openOverlay={overlay?.type === 'delete' && overlay?.isOpen}
+        onDeleteConfirm={handleDeleteCategory}
+        onClose={() => closeOverlay('delete')}
+        loading={deleteLoading}
       />
     </>
   );

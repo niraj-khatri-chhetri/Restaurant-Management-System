@@ -1,10 +1,18 @@
-import { useEffect } from 'react';
+import { useEffect, ReactNode } from 'react';
 import { AnimatePresence } from 'framer-motion';
 
-const OverlayWrapper = ({
+interface OverlayWrapperProps {
+  open?: boolean;
+  children?: ReactNode;
+  className?: string;
+  onClose?: () => void;
+  theme?: string;
+}
+
+const OverlayWrapper: React.FC<OverlayWrapperProps> = ({
   open = false,
   children,
-  className,
+  className = '',
   onClose,
   theme = 'bg-black',
 }) => {
@@ -20,20 +28,20 @@ const OverlayWrapper = ({
     };
   }, [open]);
 
-  {
-    return (
-      open && (
+  return (
+    <>
+      {open && (
         <AnimatePresence>
           <div
             onClick={onClose}
-            className={`fixed inset-0 ${theme} bg-opacity-80  max-h-screen z-50 ${className} `}
+            className={`fixed inset-0 ${theme} bg-opacity-80 max-h-screen z-50 ${className}`}
           >
             {children}
           </div>
         </AnimatePresence>
-      )
-    );
-  }
+      )}
+    </>
+  );
 };
 
 export default OverlayWrapper;

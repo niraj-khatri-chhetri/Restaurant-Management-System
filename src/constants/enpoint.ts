@@ -38,6 +38,11 @@ export const api = {
     fetchCategoryById: (categoryId: number) =>
       `${baseUrl}/category/${categoryId}`,
 
+    //Delete Category
+
+    deleteCategory: (categoryId: number) =>
+      `${baseUrl}/category/${categoryId}/delete`,
+
     //Update Category
     updateCategory: (categoryId: number) =>
       `${baseUrl}/category/${categoryId}/update`,

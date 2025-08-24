@@ -1,9 +1,27 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-export function TableFooter({ table, dense, setDense }: any) {
+interface TableFooterProps {
+  table: any;
+  dense: boolean;
+  setDense: (val: boolean) => void;
+  totalItems?: number;
+}
+
+export function TableFooter({
+  table,
+  dense,
+  setDense,
+  totalItems = 0,
+}: TableFooterProps) {
+  const pageIndex = table.getState().pagination.pageIndex;
+  const pageSize = table.getState().pagination.pageSize;
+
+  const start = totalItems ? pageIndex * pageSize + 1 : 0;
+  const end = Math.min((pageIndex + 1) * pageSize, totalItems || 0);
+
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-neutral-200 dark:border-neutral-800">
-      <div className="text-sm opacity-70">
+      {/* <div className="text-sm opacity-70">
         Showing{' '}
         {table.getRowModel().rows.length
           ? table.getState().pagination.pageIndex *
@@ -17,6 +35,10 @@ export function TableFooter({ table, dense, setDense }: any) {
           table.getFilteredRowModel().rows.length
         )}{' '}
         of {table.getFilteredRowModel().rows.length}
+      </div> */}
+
+      <div className="text-sm opacity-70">
+        Showing {start}–{end} of {totalItems || 0}
       </div>
 
       <div className="flex items-center gap-2">
@@ -48,7 +70,7 @@ export function TableFooter({ table, dense, setDense }: any) {
         <button
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
-          className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-sm disabled:opacity-40 dark:border-neutral-700"
+          className="inline-flex items-center gap-1 rounded-xl border hover:border-primary-300 transition-all px-3 py-2 text-sm disabled:opacity-40 dark:border-neutral-700"
         >
           <ChevronLeft className="h-4 w-4" /> Prev
         </button>
@@ -59,7 +81,7 @@ export function TableFooter({ table, dense, setDense }: any) {
         <button
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
-          className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-sm disabled:opacity-40 dark:border-neutral-700"
+          className="inline-flex items-center gap-1  hover:border-primary-300 rounded-xl border px-3 py-2 text-sm disabled:opacity-40 dark:border-neutral-700"
         >
           Next <ChevronRight className="h-4 w-4" />
         </button>
