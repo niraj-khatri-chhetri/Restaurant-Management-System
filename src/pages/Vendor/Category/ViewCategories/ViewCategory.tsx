@@ -17,6 +17,7 @@ import VariantModal from './VariantModal';
 import { useNavigate } from 'react-router-dom';
 import { handleApiRequest } from '@utils/apiHandlers';
 import DeleteModal from '@components/Modal/DeleteModal';
+import ActionButton from '@components/Actions/ActionsCell';
 
 const ViewCategory: React.FC = () => {
   const navigate = useNavigate();
@@ -25,11 +26,11 @@ const ViewCategory: React.FC = () => {
     pageIndex: 0, // react-table is 0-based
     pageSize: 5,
   });
+  console.log('🚀 ~ ViewCategory ~ pagination:', pagination);
 
   const { overlay, openOverlay, closeOverlay } = useDataOverlay();
-  console.log('🚀 ~ ViewCategory ~ overlay:', overlay);
 
-  const { data, isLoading } = useFetchCategoriesQuery({
+  const { data, isLoading, isFetching } = useFetchCategoriesQuery({
     page: pagination.pageIndex + 1, // backend is 1-based
     limit: pagination.pageSize,
   });
@@ -37,12 +38,14 @@ const ViewCategory: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null
   );
-  const { isOpen, closeModal, openModal } = useModal();
 
-  const { data: categoryVariants, isLoading: variantLoading } =
-    useFetchCategoryVariantsQuery(selectedCategory?.categoryId!, {
-      skip: !isOpen,
-    });
+  const {
+    data: categoryVariants,
+    isLoading: variantLoading,
+    isFetching: variantFetching,
+  } = useFetchCategoryVariantsQuery(selectedCategory?.categoryId!, {
+    skip: overlay?.type === 'variant' && !overlay?.isOpen,
+  });
 
   const [deleteCategory, { isLoading: deleteLoading }] =
     useDeleteCategoryMutation();
@@ -90,7 +93,13 @@ const ViewCategory: React.FC = () => {
       {
         id: 'S.N.',
         header: 'S.N.',
-        cell: ({ row }) => row.index + 1,
+        cell: ({ row }) => {
+          // Simple and reliable approach
+          const startingNumber = pagination.pageIndex * pagination.pageSize;
+          const serialNumber = startingNumber + row.index + 1;
+
+          return serialNumber;
+        },
       },
       {
         accessorKey: 'name',
@@ -136,15 +145,20 @@ const ViewCategory: React.FC = () => {
         cell: ({ getValue, row }) => (
           <div className="flex justify-start gap-4 items-center">
             <BooleanBadge value={!!getValue<boolean>()} />
-            <span
+
+            <ActionButton
               onClick={() => {
+                openOverlay(null, 'variant');
                 setSelectedCategory(row.original);
-                openModal();
+                // openModal();
               }}
-              className=" border rounded-md p-1 shadow-sm"
-            >
-              <Eye className="h-6 w-6 text-primary cursor-pointer hover:text-primary-700 transition-all" />
-            </span>
+              icon={
+                <Eye className="h-6 w-6 text-primary cursor-pointer hover:text-primary-700 transition-all" />
+              }
+              toolTipIcon={<Eye className="h-3 w-3 " />}
+              tooltipText="View"
+              className="text-primary-500 hover:text-primary-700"
+            />
           </div>
         ),
       },
@@ -154,13 +168,12 @@ const ViewCategory: React.FC = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className="flex justify-start gap-2 items-center">
-            <span
+            {/* <span
               className="relative group border rounded-md p-1 shadow-sm bg-gray-50"
               onClick={() => handleCategoryUpdate(row.original)}
             >
               <Edit className="h-5 w-5 text-primary-500  cursor-pointer hover:text-primary-700 transition-all" />
 
-              {/* Tooltip (to the right) */}
               <div
                 className="absolute right-full top-1/2 -translate-y-1/2 mr-2
                         flex items-center gap-1
@@ -178,7 +191,6 @@ const ViewCategory: React.FC = () => {
             >
               <Trash2 className="h-6 w-6 text-red-500 cursor-pointer hover:text-red-700 transition-all" />
 
-              {/* Tooltip (to the right) */}
               <div
                 className="absolute left-full top-1/2 -translate-y-1/2 ml-2
                         flex items-center gap-1
@@ -189,7 +201,23 @@ const ViewCategory: React.FC = () => {
                 <Trash2 className="h-3 w-3 text-white" />
                 <span>Delete</span>
               </div>
-            </span>
+            </span> */}
+
+            <ActionButton
+              onClick={() => handleCategoryUpdate(row.original)}
+              icon={<Edit className="h-5 w-5" />}
+              toolTipIcon={<Edit className="h-3 w-3" />}
+              tooltipText="Edit"
+              className="text-primary-500 hover:text-primary-700"
+              tooltipPosition="left"
+            />
+            <ActionButton
+              onClick={() => onDelete(row.original)}
+              icon={<Trash2 className="h-6 w-6" />}
+              toolTipIcon={<Trash2 className="h-3 w-3" />}
+              tooltipText="Delete"
+              className="text-red-500 hover:text-red-700"
+            />
           </div>
         ),
       },
@@ -206,7 +234,7 @@ const ViewCategory: React.FC = () => {
       <DataTable
         data={data?.data || []}
         columns={columns}
-        isLoading={isLoading}
+        isLoading={isLoading || isFetching}
         handleNavigation={handleNavigation}
         //pagination
         manualPagination
@@ -219,9 +247,11 @@ const ViewCategory: React.FC = () => {
       />
 
       <VariantModal
-        closeModal={closeModal}
-        isOpen={isOpen}
-        variantLoading={variantLoading}
+        // closeModal={closeModal}
+        // isOpen={isOpen}
+        isOpen={overlay?.type === 'variant' && overlay?.isOpen}
+        closeModal={() => closeOverlay('variant')}
+        variantLoading={variantLoading || variantFetching}
         variantTemplates={variantTemplates}
       />
 
