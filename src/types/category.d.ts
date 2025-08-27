@@ -11,6 +11,14 @@ export type Category = {
   categoryId?: number;
 };
 
+export interface CategoryHierarchy {
+  name: string;
+  children?: CategoryHierarchy[];
+  _id: string;
+  description?: string;
+  categoryId?: number;
+}
+
 export type Variant = {
   _id: string;
   name: string;

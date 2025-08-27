@@ -1,4 +1,4 @@
-import { FC, useCallback } from 'react';
+import { FC } from 'react';
 import { Link } from 'react-router-dom';
 
 import { NavSection } from '../constants/navConfig';
@@ -23,7 +23,7 @@ const linkClasses = (currentPath: string, item: NavItem, isExpanded: boolean) =>
     'transition-colors duration-200',
     'mb-2',
     {
-      'bg-primary-100 text-primary-600 dark:bg-primary-100 dark:text-primary-600':
+      'bg-primary-100 text-primary-700 dark:bg-primary-100 dark:text-primary-600 border border-primary-200':
         currentPath === item.path,
 
       'text-gray-700 dark:text-white-500 hover:bg-gray-100 dark:hover:bg-primary-200 hover:text-primary-600 dark:hover:text-primary':
@@ -36,11 +36,6 @@ const linkClasses = (currentPath: string, item: NavItem, isExpanded: boolean) =>
 
 const MenuSection: FC<MenuSectionProps> = ({ section, currentPath }) => {
   const { isExpanded } = useSidebar();
-
-  const isActive = useCallback(
-    (path: string) => location.pathname === path,
-    [location.pathname]
-  );
 
   return (
     <div className="mb-6">

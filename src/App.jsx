@@ -20,7 +20,7 @@ const CreateCategory = React.lazy(() =>
   import('./pages/Vendor/Category/CreateUpdateCategory/index.tsx')
 );
 const CreateProduct = React.lazy(() =>
-  import('./pages/Vendor/Product/CreateProduct.tsx')
+  import('./pages/Vendor/Product/CreateUpdateProduct/index.tsx')
 );
 const ViewCategory = React.lazy(() =>
   import('./pages/Vendor/Category/ViewCategories/ViewCategory.tsx')

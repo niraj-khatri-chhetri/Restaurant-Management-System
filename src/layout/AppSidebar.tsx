@@ -19,7 +19,7 @@ const sidebarClasses = (isExpanded: boolean, isMobileOpen: boolean) =>
     `${theme.background.white} ${theme.background.dark.primary}`,
     `text-gray-900 border-r ${theme.border.white} ${theme.border.dark} shadow-sm`,
     'transition-all duration-300 ease-in-out z-50',
-    'lg:translate-x-0 px-5',
+    'lg:translate-x-0 px-4',
     'shadow-sm',
 
     `${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}`,

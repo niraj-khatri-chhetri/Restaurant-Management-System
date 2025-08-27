@@ -36,6 +36,7 @@ const TemplateSection: React.FC<TemplateSectionProps> = ({
   addTemplate,
   removeVariant,
 }) => {
+  console.log('🚀 ~ TemplateSection ~ values:', values);
   const { errors, touched } = formik;
 
   return (
@@ -50,12 +51,14 @@ const TemplateSection: React.FC<TemplateSectionProps> = ({
             column={1}
             key={index}
           >
-            <span
-              onClick={() => removeVariant(baseName, index)}
-              className=" border rounded-md shadow-sm p-1.5 bg-white absolute top-2 right-2"
-            >
-              <Trash2 className="h-5 w-5 text-red-500 transition-all cursor-pointer hover:text-red-700" />
-            </span>
+            {index > 0 && (
+              <span
+                onClick={() => removeVariant(baseName, index)}
+                className=" border rounded-md shadow-sm p-1.5 bg-white absolute top-2 right-2"
+              >
+                <Trash2 className="h-5 w-5 text-red-500 transition-all cursor-pointer hover:text-red-700" />
+              </span>
+            )}
 
             <Row column={2}>
               {/* Name */}

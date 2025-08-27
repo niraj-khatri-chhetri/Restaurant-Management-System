@@ -12,12 +12,12 @@ import BooleanBadge from '@components/DataTable/BooleanBadge';
 import { getDocumentImageUrl } from '@utils/helpers';
 import { Edit, Eye, Trash2 } from 'lucide-react';
 import { useDataOverlay, useModal } from '@hooks/useModal';
-import { Category } from './types';
 import VariantModal from './VariantModal';
 import { useNavigate } from 'react-router-dom';
 import { handleApiRequest } from '@utils/apiHandlers';
 import DeleteModal from '@components/Modal/DeleteModal';
 import ActionButton from '@components/Actions/ActionsCell';
+import { Category } from '@types/category';
 
 const ViewCategory: React.FC = () => {
   const navigate = useNavigate();
@@ -26,7 +26,6 @@ const ViewCategory: React.FC = () => {
     pageIndex: 0, // react-table is 0-based
     pageSize: 5,
   });
-  console.log('🚀 ~ ViewCategory ~ pagination:', pagination);
 
   const { overlay, openOverlay, closeOverlay } = useDataOverlay();
 
@@ -168,41 +167,6 @@ const ViewCategory: React.FC = () => {
         header: 'Actions',
         cell: ({ row }) => (
           <div className="flex justify-start gap-2 items-center">
-            {/* <span
-              className="relative group border rounded-md p-1 shadow-sm bg-gray-50"
-              onClick={() => handleCategoryUpdate(row.original)}
-            >
-              <Edit className="h-5 w-5 text-primary-500  cursor-pointer hover:text-primary-700 transition-all" />
-
-              <div
-                className="absolute right-full top-1/2 -translate-y-1/2 mr-2
-                        flex items-center gap-1
-                        bg-gray-800 text-white text-xs px-2 py-1 rounded 
-                        opacity-0 group-hover:opacity-100 transition-opacity 
-                        whitespace-nowrap shadow-lg"
-              >
-                <Edit className="h-3 w-3 text-white" />
-                <span>Edit</span>
-              </div>
-            </span>
-            <span
-              className="relative group border rounded-md p-1 shadow-sm bg-gray-50"
-              onClick={() => onDelete(row.original)}
-            >
-              <Trash2 className="h-6 w-6 text-red-500 cursor-pointer hover:text-red-700 transition-all" />
-
-              <div
-                className="absolute left-full top-1/2 -translate-y-1/2 ml-2
-                        flex items-center gap-1
-                        bg-gray-800 text-white text-xs px-2 py-1 rounded 
-                        opacity-0 group-hover:opacity-100 transition-opacity 
-                        whitespace-nowrap shadow-lg"
-              >
-                <Trash2 className="h-3 w-3 text-white" />
-                <span>Delete</span>
-              </div>
-            </span> */}
-
             <ActionButton
               onClick={() => handleCategoryUpdate(row.original)}
               icon={<Edit className="h-5 w-5" />}

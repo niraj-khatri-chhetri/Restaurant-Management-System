@@ -1,13 +1,14 @@
 import React, { createContext, useContext, ReactNode } from 'react';
-import { useCategoryNavigation, Category } from './categoryHooks';
+import { useCategoryNavigation } from './categoryHooks';
+import { CategoryHierarchy } from 'types/category';
 
 interface CategoryContextProps {
-  path: Category[];
-  currentCategories: Category[];
-  handleNext: (category: Category) => void;
+  path: CategoryHierarchy[];
+  currentCategories: CategoryHierarchy[];
+  handleNext: (category: CategoryHierarchy) => void;
   handleBreadcrumbClick: (index: number) => void;
   resetToRoot: () => void;
-  selectedCategory?: Category | null;
+  selectedCategory?: CategoryHierarchy | null;
   resetCategory?: () => void;
 }
 
@@ -18,7 +19,7 @@ const CategoryContext = createContext<CategoryContextProps | undefined>(
 
 // Provider component
 interface CategoryProviderProps {
-  categories: Category[];
+  categories: CategoryHierarchy[];
   children: ReactNode;
 }
 

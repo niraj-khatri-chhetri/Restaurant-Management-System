@@ -15,6 +15,7 @@ import { useToggle } from '@hooks/common/useToggle';
 
 import CategoryModal from './CategoryModal';
 import { useCategoryContext } from './CategoryContext';
+import CategorySelector from './CategorySelector';
 
 import TemplateSection from './TemplateSection';
 import {
@@ -54,6 +55,14 @@ interface CreateCategoryProps {
   formData: CategoryFormValues;
 }
 
+export const createEmptyTemplate = (): variant => ({
+  name: '',
+  options: [],
+  displayOrder: 1,
+  isRequired: true,
+  type: 'select',
+});
+
 const CreateCategory: React.FC<CreateCategoryProps> = ({
   isOpen,
   openModal,
@@ -84,14 +93,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
   });
 
   const validationSchema = useCategoryValidationSchema(toggle);
-
-  const createEmptyTemplate = (): variant => ({
-    name: '',
-    options: [],
-    displayOrder: 1,
-    isRequired: true,
-    type: 'select',
-  });
 
   const initialValues: CategoryFormValues = {
     name: formData?.name || '',
@@ -155,11 +156,14 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
   return (
     <>
       <PageBreadcrumb pageTitle="Category" />
-      <FormCardWrapper title="Add New Category" className="max-w-full">
+      <FormCardWrapper
+        title={!!formData ? 'Update category' : 'Add new category'}
+        className="max-w-full"
+      >
         <form onSubmit={handleSubmit}>
           {!formData && (
             <Row column={2} className="mb-4">
-              <div
+              {/* <div
                 onClick={openModal}
                 className={clsx(
                   'flex items-center justify-between px-4 py-2 rounded-lg border shadow-sm cursor-pointer transition',
@@ -188,7 +192,14 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                     }}
                   />
                 )}
-              </div>
+              </div> */}
+
+              <CategorySelector
+                selectedCategory={selectedCategory}
+                showSelectedCategory={!!selectedCategory}
+                openModal={openModal}
+                resetCategory={resetCategory}
+              />
             </Row>
           )}
 
@@ -207,7 +218,6 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
             />
           </Row>
           {/* Variant section */}
-
           {toggle.isVariant && (
             <TemplateSection
               title="Variants"

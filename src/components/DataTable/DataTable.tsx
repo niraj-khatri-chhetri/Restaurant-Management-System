@@ -85,7 +85,7 @@ export default function DataTableTanstack<T>({
           handleNavigation={handleNavigation}
         />
 
-        <div className=" rounded-md border border-neutral-200 shadow-sm dark:border-neutral-800 bg-white dark:bg-neutral-950">
+        <div className="rounded-md border border-neutral-200 shadow-sm dark:border-neutral-800 bg-white dark:bg-neutral-950">
           <TableBody
             table={table}
             columns={columns}

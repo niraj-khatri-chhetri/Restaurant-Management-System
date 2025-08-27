@@ -5,9 +5,9 @@ import {
 import { useModal } from '@hooks/useModal';
 
 import { CategoryProvider } from './CategoryContext';
-import { Category } from './categoryHooks';
 import CreateCategory from './CreateCategory';
 import { useParams } from 'react-router-dom';
+import { CategoryHierarchy } from 'types/category';
 
 const index = () => {
   const { categoryId } = useParams();
@@ -23,7 +23,7 @@ const index = () => {
     skip: !categoryId,
   });
 
-  const categories: Category[] = data?.data?.categories ?? [];
+  const categories: CategoryHierarchy[] = data?.data?.categories ?? [];
 
   return (
     <CategoryProvider categories={categories}>

@@ -17,13 +17,7 @@ import {
   optionStringSchema,
 } from '@validation/commonSchemas';
 import { useNavigate } from 'react-router-dom';
-
-export interface Category {
-  name: string;
-  children?: Category[];
-  _id: string;
-  description?: string;
-}
+import { CategoryHierarchy } from 'types/category';
 
 // Category Validation Schema
 export const useCategoryValidationSchema = (toggle: ToggleState) => {
@@ -56,15 +50,14 @@ export const useCategoryValidationSchema = (toggle: ToggleState) => {
 };
 
 //Category navigation hook => categories, breadcrumb path, handlenavigation, selection
-export function useCategoryNavigation(categories: Category[]) {
-  const [path, setPath] = useState<Category[]>([]);
+export function useCategoryNavigation(categories: CategoryHierarchy[]) {
+  const [path, setPath] = useState<CategoryHierarchy[]>([]);
 
   const [currentCategories, setCurrentCategories] =
-    useState<Category[]>(categories);
+    useState<CategoryHierarchy[]>(categories);
 
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
-    null
-  );
+  const [selectedCategory, setSelectedCategory] =
+    useState<CategoryHierarchy | null>(null);
 
   //  Whenever categories update, reset state
   useEffect(() => {
@@ -75,7 +68,7 @@ export function useCategoryNavigation(categories: Category[]) {
     }
   }, [categories]);
 
-  const handleNext = (category: Category) => {
+  const handleNext = (category: CategoryHierarchy) => {
     setSelectedCategory(category);
     if (category?.children?.length) {
       setPath((prev) => [...prev, category]);

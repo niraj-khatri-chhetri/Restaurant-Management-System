@@ -9,7 +9,7 @@ export const useUserProfile = () => {
     userType: user?.user_type,
   });
 
-  const userData = data?.user;
+  const userData = data?.data;
 
   return { userData, isLoading };
 };
