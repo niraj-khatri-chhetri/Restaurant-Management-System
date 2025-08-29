@@ -7,23 +7,26 @@ interface ProductIntialValues {
   selectedCategory: CategoryHierarchy | null | undefined;
 }
 
+export const getEmptyVariantAttributes = (categoryVariants: any) => {
+  const attributes: Record<string, string> = {};
+  (categoryVariants || []).forEach((variant: any) => {
+    attributes[variant.name] = '';
+  });
+  return attributes;
+};
+
 export const getProductInitialValues = ({
   categoryVariants,
   selectedCategory,
 }: ProductIntialValues) => {
+  //Initialize empty attributes
   const initializeVariantAttributes = useMemo(() => {
-    const attributes: Record<string, string[]> = {};
-    categoryVariants.forEach((variant: any) => {
-      attributes[variant.name] = [];
-    });
-    return attributes;
+    return getEmptyVariantAttributes(categoryVariants);
   }, [categoryVariants]);
 
   const basicInfo = {
     title: '',
-    price: null,
     discount: null,
-    stock: null,
     description: '',
   };
 
@@ -31,14 +34,15 @@ export const getProductInitialValues = ({
     variantAttributes: initializeVariantAttributes,
     sku: '',
     price: null,
-    stock: null,
-    images: null,
+    stock: 5,
+    images: ['https://example.com/images/jeans-blue-32.jpg'],
     isActive: true,
+    isOpen: false,
   };
 
   const initialValues: ProductFormValues = useMemo(
     () => ({
-      parent: selectedCategory?._id,
+      category: selectedCategory?._id,
 
       ...basicInfo,
 

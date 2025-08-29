@@ -1,7 +1,4 @@
-import {
-  useFetchCategoryHierarchyQuery,
-  useFetchCategoryVariantsQuery,
-} from '@store/vendor/category';
+import { useFetchCategoryHierarchyQuery } from '@store/vendor/category';
 import { useModal } from '@hooks/useModal';
 
 import CreateProduct from './CreateProduct';

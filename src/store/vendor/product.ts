@@ -6,11 +6,11 @@ import { createFormData } from '../../utils/helpers';
 const extendedApi = api.injectEndpoints({
   endpoints: (builder) => ({
     //VERIFICATION DOCUMENTS
-    createCategory: builder.mutation({
-      query: (categoryData) => {
-        const formData = createFormData(categoryData);
+    createProduct: builder.mutation({
+      query: (productData) => {
+        const formData = createFormData(productData);
         return {
-          url: url.vendor.createCategory,
+          url: url.vendor.createProduct,
           method: 'POST',
           body: formData,
         };
@@ -22,4 +22,4 @@ const extendedApi = api.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { useCreateCategoryMutation } = extendedApi;
+export const { useCreateProductMutation } = extendedApi;

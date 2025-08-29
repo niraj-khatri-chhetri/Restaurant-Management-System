@@ -1,36 +1,3 @@
-// import React from 'react';
-// import { clsx } from 'clsx';
-
-// interface FormCardWrapperProps {
-//   title: string;
-//   children: React.ReactNode;
-//   className?: string;
-// }
-
-// const FormCardWrapper: React.FC<FormCardWrapperProps> = ({
-//   title,
-//   children,
-//   className,
-// }) => {
-//   return (
-//     <div
-//       className={clsx(
-//         'custom-scrollbar bg-white dark:bg-gray-900 rounded-lg border dark:border-gray-700 px-8 py-4',
-//         className
-//       )}
-//     >
-//       <div className="border-b-2 dark:border-gray-700 border-stroke p-2 mb-4">
-//         <h1 className="font-medium text-gray-700 dark:text-gray-300 text-2xl">
-//           {title}
-//         </h1>
-//       </div>
-//       {children}
-//     </div>
-//   );
-// };
-
-// export default FormCardWrapper;
-
 import React from 'react';
 
 interface ComponentCardProps {
@@ -48,7 +15,7 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
 }) => {
   return (
     <div
-      className={`border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] rounded-2xl overflow-hidden ${className}`}
+      className={`border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] rounded-md overflow-y-auto ${className}`}
     >
       {/* Card Header */}
       <div className="px-6 py-4 bg-gray-100 border-b dark:border-gray-700 dark:bg-white/[0.05]">

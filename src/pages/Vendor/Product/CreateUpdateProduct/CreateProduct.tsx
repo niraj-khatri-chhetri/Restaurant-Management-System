@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { useFormik } from 'formik';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 import { useCategoryVariants } from '@hooks/api/useCategoryVariants';
 import VariantSelection from './VariantSelector';
@@ -14,6 +14,15 @@ import Input from '@components/Input';
 import Button from '@components/Button/Button';
 import CategoryModal from '@pages/Vendor/Category/CreateUpdateCategory/CategoryModal';
 import { getProductInitialValues } from '@pages/Vendor/helper';
+import SectionWrapper from '@components/Wrapper/SectionWrapper';
+import { ProductFormValues } from 'types/product';
+import { useCreateProductMutation } from '@store/vendor/product';
+import { handleApiRequest } from '@utils/apiHandlers';
+import ProductStepper from './ProductStepper';
+import ProductInfoSection from './ProductInfoSection';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '@store/store';
+import { goToStep } from '@store/stepper/productStepper';
 
 interface CreateProductProps {
   isOpen: boolean;
@@ -22,35 +31,24 @@ interface CreateProductProps {
   categoryLoading?: boolean;
 }
 
-interface ProductFormValues {
-  title: string;
-  price: number | null;
-  discount: number | null;
-  stock: number | null;
-  description: string;
-  parent: string | undefined;
-  variants: Array<{
-    variantAttributes: Record<string, string[]>;
-    sku: string;
-    price: number | null;
-    stock: number | null;
-    images: any;
-    isActive: boolean;
-  }>;
-}
-
 const CreateProduct: React.FC<CreateProductProps> = ({
   isOpen,
   openModal,
   closeModal,
   categoryLoading = false,
 }) => {
+  const dispatch = useDispatch();
+  const { currentStep, steps } = useSelector(
+    (state: RootState) => state.stepper
+  );
+  const [createProduct, { isLoading }] = useCreateProductMutation();
+
   const { selectedCategory, resetCategory } = useCategoryContext();
 
   const showSelectedCategory =
     !!selectedCategory && (selectedCategory.children?.length ?? 0) === 0;
 
-  const { categoryVariants, variantLoading } = useCategoryVariants(
+  const { categoryVariants } = useCategoryVariants(
     selectedCategory?.categoryId
   );
 
@@ -62,107 +60,90 @@ const CreateProduct: React.FC<CreateProductProps> = ({
     }),
     validationSchema: undefined,
     onSubmit: (values) => {
-      console.log('Form submitted with values:', values);
-      // Handle form submission
+      const requestFn = () => createProduct(values);
+      const options = {
+        successMessage: 'Product successfully created',
+        errorMessage: 'Product creation failed. Please try again',
+        onSuccess: (data: any) => console.log('PRODUCT', data),
+      };
+
+      handleApiRequest(requestFn, options);
     },
   });
 
-  const { handleSubmit, handleChange, values, setFieldValue } = formik;
-  console.log('🚀 ~ CreateProduct ~ values:', values);
+  const { handleSubmit, values, setFieldValue } = formik;
 
   return (
     <>
       <PageBreadcrumb pageTitle="Create Product" />
-      <FormCardWrapper title="Add New Product">
-        <form onSubmit={handleSubmit}>
-          <Row column={4} className="mb-4 ml-auto">
-            <CategorySelector
-              selectedCategory={selectedCategory}
-              showSelectedCategory={showSelectedCategory}
-              openModal={openModal}
-              resetCategory={resetCategory}
-            />
-          </Row>
 
-          {/* VARIANT SECTION */}
-          {categoryVariants && categoryVariants.length > 0 && (
-            <VariantSelection
-              categoryVariants={categoryVariants}
-              setFieldValue={setFieldValue}
-              values={values}
-            />
-          )}
+      <div className="grid grid-cols-[3fr_1fr] gap-6">
+        <FormCardWrapper title="Add New Product">
+          <form onSubmit={handleSubmit}>
+            {currentStep === 1 && (
+              <>
+                <div className="mb-4 ml-auto">
+                  <CategorySelector
+                    selectedCategory={selectedCategory}
+                    showSelectedCategory={showSelectedCategory}
+                    openModal={openModal}
+                    resetCategory={resetCategory}
+                  />
+                </div>
 
-          <Row column={2}>
-            <Input
-              type="text"
-              name="title"
-              id="title"
-              placeholder="Enter product title"
-              label="Product Title"
-              onChange={handleChange}
-              value={values.title}
-              formik={formik}
-              isRequired
-            />
-            <Input
-              type="number"
-              name="price"
-              id="price"
-              placeholder="Enter product price (in Rs.)"
-              label="Enter Price"
-              onChange={handleChange}
-              value={values.price}
-              formik={formik}
-              isRequired
-            />
-          </Row>
-          <Row column={2}>
-            <Input
-              type="number"
-              name="discount"
-              id="discount"
-              placeholder="Enter discount percentage (%)"
-              label="Product Discount"
-              onChange={handleChange}
-              value={values.discount}
-              formik={formik}
-              isRequired
-            />
-            <Input
-              type="number"
-              name="stock"
-              id="stock"
-              placeholder="Enter product quantity in stock"
-              label="Enter stock quantity"
-              onChange={handleChange}
-              value={values.stock}
-              formik={formik}
-              isRequired
-            />
-          </Row>
-          <Input
-            type="textarea"
-            name="description"
-            id="description"
-            placeholder="Enter product description"
-            label="Description"
-            onChange={handleChange}
-            value={values.description}
-            formik={formik}
-            isRequired
-          />
+                {/* VARIANT SECTION */}
+                {categoryVariants && categoryVariants.length > 0 && (
+                  <VariantSelection
+                    categoryVariants={categoryVariants}
+                    setFieldValue={setFieldValue}
+                    values={values}
+                  />
+                )}
+              </>
+            )}
 
-          <Button
-            type="submit"
-            variant="primary"
-            text="Submit"
-            rounded="full"
-            className="mt-2"
-            icon={<ArrowRight className="w-5 h-5" />}
-          />
-        </form>
-      </FormCardWrapper>
+            {currentStep === 2 && <ProductInfoSection formik={formik} />}
+
+            <div className="flex items-center justify-end gap-4">
+              {currentStep > 1 && currentStep < 3 && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  text="Back"
+                  rounded="full"
+                  iconPosition="left"
+                  onClick={() => dispatch(goToStep(currentStep - 1))}
+                  icon={<ArrowLeft className="w-5 h-5" />}
+                />
+              )}
+              {currentStep === 3 ? (
+                <Button
+                  type="submit"
+                  variant="primary"
+                  text="Submit"
+                  rounded="full"
+                  loading={isLoading}
+                  icon={<ArrowRight className="w-5 h-5" />}
+                />
+              ) : (
+                <Button
+                  type="button"
+                  variant="primary"
+                  rounded="full"
+                  text="Next"
+                  onClick={() => dispatch(goToStep(currentStep + 1))}
+                  icon={<ArrowRight className="w-5 h-5" />}
+                />
+              )}
+            </div>
+          </form>
+        </FormCardWrapper>
+
+        {/* Stepper Section */}
+        <div className="flex ">
+          <ProductStepper />
+        </div>
+      </div>
 
       <CategoryModal
         isOpen={isOpen}

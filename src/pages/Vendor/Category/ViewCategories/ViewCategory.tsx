@@ -17,14 +17,15 @@ import { useNavigate } from 'react-router-dom';
 import { handleApiRequest } from '@utils/apiHandlers';
 import DeleteModal from '@components/Modal/DeleteModal';
 import ActionButton from '@components/Actions/ActionsCell';
-import { Category } from '@types/category';
+import { Category } from 'types/category';
+// import { Category } from '@types/category';
 
 const ViewCategory: React.FC = () => {
   const navigate = useNavigate();
 
   const [pagination, setPagination] = useState({
     pageIndex: 0, // react-table is 0-based
-    pageSize: 5,
+    pageSize: 10,
   });
 
   const { overlay, openOverlay, closeOverlay } = useDataOverlay();

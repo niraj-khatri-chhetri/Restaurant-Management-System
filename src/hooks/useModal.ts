@@ -33,9 +33,20 @@ export const useDataOverlay = <T = unknown>() => {
     setOverlay({ data: null, type, isOpen: false });
   }, []);
 
+  const toggleOverlay = useCallback((data: T, type: OverlayType) => {
+    setOverlay((prev) => {
+      if (prev.isOpen && prev.type === type) {
+        // if already open with the same type → close it
+        return { data: null, type: null, isOpen: false };
+      }
+      // otherwise → open with new data and type
+      return { data, type, isOpen: true };
+    });
+  }, []);
+
   // memoize return object to keep stable reference
   return useMemo(
-    () => ({ overlay, openOverlay, closeOverlay }),
-    [overlay, openOverlay, closeOverlay]
+    () => ({ overlay, openOverlay, closeOverlay, toggleOverlay }),
+    [overlay, openOverlay, closeOverlay, toggleOverlay]
   );
 };

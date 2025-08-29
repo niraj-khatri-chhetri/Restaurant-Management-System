@@ -29,6 +29,9 @@ export const api = {
     updateLocations: `${baseUrl}/vendor/location/update`,
     updateDocuments: `${baseUrl}/vendor/verification/update`,
 
+    //CREATE PRODUCT
+    createProduct: `${baseUrl}/product/create`,
+
     //Create category
     createCategory: `${baseUrl}/category/create`,
     fetchCategoryHierarchy: `${baseUrl}/category/list/heirarchy`,

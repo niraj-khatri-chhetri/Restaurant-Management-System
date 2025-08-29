@@ -9,10 +9,16 @@ import Switch from '@components/Input/Switch';
 import Button from '@components/Button/Button';
 import { Plus, Trash2 } from 'lucide-react';
 
+export interface VariantOption {
+  _id: string | number;
+  label: string;
+  value: string;
+}
+
 export interface Variant {
   name: string;
   type?: string;
-  options: string[];
+  options: string[] | VariantOption[];
   isRequired: boolean;
   displayOrder: number;
 }

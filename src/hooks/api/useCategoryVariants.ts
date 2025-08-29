@@ -7,7 +7,7 @@ export const useCategoryVariants = (categoryId?: string | number) => {
     isFetching: variantFetching,
     error: variantError,
   } = useFetchCategoryVariantsQuery(categoryId!, {
-    skip: !categoryId, // prevent query if no categoryId
+    skip: !categoryId,
   });
 
   return {
