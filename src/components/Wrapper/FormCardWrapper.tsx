@@ -15,7 +15,7 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
 }) => {
   return (
     <div
-      className={`border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] rounded-md overflow-y-auto ${className}`}
+      className={`border border-gray-200 dark:border-gray-800 bg-white dark:bg-white/[0.03] rounded-md  ${className}`}
     >
       {/* Card Header */}
       <div className="px-6 py-4 bg-gray-100 border-b dark:border-gray-700 dark:bg-white/[0.05]">

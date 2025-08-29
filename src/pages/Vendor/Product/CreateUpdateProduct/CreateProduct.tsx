@@ -4,7 +4,7 @@ import { useFormik } from 'formik';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 import { useCategoryVariants } from '@hooks/api/useCategoryVariants';
-import VariantSelection from './VariantSelector';
+import VariantSelector from './VariantSelector';
 import { useCategoryContext } from '@pages/Vendor/Category/CreateUpdateCategory/CategoryContext';
 import PageBreadcrumb from '@components/common/PageBreadCrumb';
 import FormCardWrapper from '@components/Wrapper/FormCardWrapper';
@@ -72,6 +72,7 @@ const CreateProduct: React.FC<CreateProductProps> = ({
   });
 
   const { handleSubmit, values, setFieldValue } = formik;
+  console.log('🚀 ~ CreateProduct ~ values:', values);
 
   return (
     <>
@@ -93,7 +94,7 @@ const CreateProduct: React.FC<CreateProductProps> = ({
 
                 {/* VARIANT SECTION */}
                 {categoryVariants && categoryVariants.length > 0 && (
-                  <VariantSelection
+                  <VariantSelector
                     categoryVariants={categoryVariants}
                     setFieldValue={setFieldValue}
                     values={values}
