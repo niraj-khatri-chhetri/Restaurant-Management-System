@@ -26,7 +26,7 @@ interface InputProps<T> {
 }
 
 const labelClass =
-  'block text-md mb-2 font-medium text-slate-900 dark:text-slate-200';
+  'block text-md mb-2 font-medium text-slate-900 font-bold dark:text-slate-200';
 
 export const Label = ({
   label,

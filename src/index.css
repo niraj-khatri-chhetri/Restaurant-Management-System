@@ -52,6 +52,15 @@ html {
   transition: background-color 0.3s, color 0.3s;
 }
 
+/* Hide scrollbar but keep scroll */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
 /* 
 * {
   box-sizing: border-box;

@@ -15,7 +15,7 @@ const SectionWrapper: React.FC<SectionWrapperProps> = ({
     <section className={`mb-4 ${className}`}>
       <div className="flex justify-between">
         {title && (
-          <h2 className="mb-4 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-primary-500">
+          <h2 className="mb-4  text-xs flex justify-between font-semibold uppercase tracking-wider text-primary-500">
             {title}
           </h2>
         )}

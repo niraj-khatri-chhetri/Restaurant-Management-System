@@ -37,7 +37,7 @@ export const useDataOverlay = <T = unknown>() => {
     setOverlay((prev) => {
       if (prev.isOpen && prev.type === type) {
         // if already open with the same type → close it
-        return { data: null, type: null, isOpen: false };
+        return { data: null, type, isOpen: false };
       }
       // otherwise → open with new data and type
       return { data, type, isOpen: true };

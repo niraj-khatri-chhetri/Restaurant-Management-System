@@ -89,3 +89,11 @@ export function getFormikErrorMessage<T>(
 
   return undefined;
 }
+
+export function isEmptyObject(
+  obj: Record<string, any> | null | undefined
+): boolean {
+  if (obj == null) return true;
+  if (typeof obj !== 'object') return true;
+  return Object.keys(obj).length === 0;
+}

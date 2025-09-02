@@ -1,5 +1,5 @@
+import { useCategoryNavigation } from '@pages/Vendor/hooks/categoryHooks';
 import React, { createContext, useContext, ReactNode } from 'react';
-import { useCategoryNavigation } from './categoryHooks';
 import { CategoryHierarchy } from 'types/category';
 
 interface CategoryContextProps {

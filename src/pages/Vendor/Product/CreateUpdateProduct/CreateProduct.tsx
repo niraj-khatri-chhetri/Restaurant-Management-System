@@ -1,28 +1,32 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 
 import { useFormik } from 'formik';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import * as Yup from 'yup';
 
 import { useCategoryVariants } from '@hooks/api/useCategoryVariants';
 import VariantSelector from './VariantSelector';
 import { useCategoryContext } from '@pages/Vendor/Category/CreateUpdateCategory/CategoryContext';
 import PageBreadcrumb from '@components/common/PageBreadCrumb';
-import FormCardWrapper from '@components/Wrapper/FormCardWrapper';
-import Row from '@components/Wrapper/Row';
 import CategorySelector from '@pages/Vendor/Category/CreateUpdateCategory/CategorySelector';
-import Input from '@components/Input';
 import Button from '@components/Button/Button';
 import CategoryModal from '@pages/Vendor/Category/CreateUpdateCategory/CategoryModal';
-import { getProductInitialValues } from '@pages/Vendor/helper';
-import SectionWrapper from '@components/Wrapper/SectionWrapper';
+import {
+  getProductInitialValues,
+  getStepStatus,
+} from '@pages/Vendor/helpers/formHelpers';
 import { ProductFormValues } from 'types/product';
 import { useCreateProductMutation } from '@store/vendor/product';
 import { handleApiRequest } from '@utils/apiHandlers';
 import ProductStepper from './ProductStepper';
-import ProductInfoSection from './ProductInfoSection';
+import ProductVariantSection from './ProductVariantSection';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@store/store';
-import { goToStep } from '@store/stepper/productStepper';
+import ProductInfoSection from './ProductInfoSection';
+import { validationSchemas } from '@validation/commonSchemas';
+import { getFormikErrorMessage } from '@utils/helpers';
+import { getProductValidationSchema } from '@pages/Vendor/validation/productValidation';
+import { isVariantStateComplete } from '@pages/Vendor/helpers/productUtils';
 
 interface CreateProductProps {
   isOpen: boolean;
@@ -53,13 +57,14 @@ const CreateProduct: React.FC<CreateProductProps> = ({
   );
 
   const formik = useFormik<ProductFormValues>({
-    enableReinitialize: true,
+    // enableReinitialize: true,
     initialValues: getProductInitialValues({
       categoryVariants,
       selectedCategory,
     }),
-    validationSchema: undefined,
+    validationSchema: getProductValidationSchema(categoryVariants),
     onSubmit: (values) => {
+      console.log('🚀 ~ CreateProduct ~ values:', values);
       const requestFn = () => createProduct(values);
       const options = {
         successMessage: 'Product successfully created',
@@ -71,78 +76,69 @@ const CreateProduct: React.FC<CreateProductProps> = ({
     },
   });
 
-  const { handleSubmit, values, setFieldValue } = formik;
-  console.log('🚀 ~ CreateProduct ~ values:', values);
+  const { handleSubmit, values } = formik;
+
+  useEffect(() => {
+    const steps = getStepStatus(values, formik.errors, formik.touched);
+    console.log('🚀 ~ CreateProduct ~ steps:', steps);
+  }, [formik.values, formik.touched, formik.errors]);
 
   return (
     <>
       <PageBreadcrumb pageTitle="Create Product" />
 
-      <div className="grid grid-cols-[3fr_1fr] gap-6">
-        <FormCardWrapper title="Add New Product">
-          <form onSubmit={handleSubmit}>
-            {currentStep === 1 && (
-              <>
-                <div className="mb-4 ml-auto">
-                  <CategorySelector
-                    selectedCategory={selectedCategory}
-                    showSelectedCategory={showSelectedCategory}
-                    openModal={openModal}
-                    resetCategory={resetCategory}
-                  />
-                </div>
+      <div className="grid grid-cols-[4fr_1fr] gap-4">
+        {/* <FormCardWrapper title="Add New Product"> */}
+        {/* <div className="bg-gray-50 border rounded-md p-4 mb-4"> */}
+        <form
+          className=" max-h-[calc(100vh-100px)] pr-2 scrollbar-hide"
+          onSubmit={handleSubmit}
+        >
+          <ProductInfoSection formik={formik} />
 
-                {/* VARIANT SECTION */}
-                {categoryVariants && categoryVariants.length > 0 && (
-                  <VariantSelector
-                    categoryVariants={categoryVariants}
-                    setFieldValue={setFieldValue}
-                    values={values}
-                  />
-                )}
-              </>
-            )}
-
-            {currentStep === 2 && <ProductInfoSection formik={formik} />}
-
-            <div className="flex items-center justify-end gap-4">
-              {currentStep > 1 && currentStep < 3 && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  text="Back"
-                  rounded="full"
-                  iconPosition="left"
-                  onClick={() => dispatch(goToStep(currentStep - 1))}
-                  icon={<ArrowLeft className="w-5 h-5" />}
-                />
-              )}
-              {currentStep === 3 ? (
-                <Button
-                  type="submit"
-                  variant="primary"
-                  text="Submit"
-                  rounded="full"
-                  loading={isLoading}
-                  icon={<ArrowRight className="w-5 h-5" />}
-                />
-              ) : (
-                <Button
-                  type="button"
-                  variant="primary"
-                  rounded="full"
-                  text="Next"
-                  onClick={() => dispatch(goToStep(currentStep + 1))}
-                  icon={<ArrowRight className="w-5 h-5" />}
-                />
-              )}
+          <>
+            <div className="mb-4">
+              <CategorySelector
+                selectedCategory={selectedCategory}
+                showSelectedCategory={showSelectedCategory}
+                openModal={openModal}
+                resetCategory={resetCategory}
+                formik={formik}
+              />
             </div>
-          </form>
-        </FormCardWrapper>
+
+            {/* VARIANT SECTION */}
+            {categoryVariants.length > 0 && selectedCategory && (
+              <VariantSelector
+                categoryVariants={categoryVariants}
+                formik={formik}
+              />
+            )}
+          </>
+
+          {selectedCategory && isVariantStateComplete(values.variantState) && (
+            <ProductVariantSection formik={formik} />
+          )}
+
+          <div className="flex items-center justify-end gap-4 mt-4">
+            <Button
+              type="submit"
+              variant="primary"
+              text="Submit"
+              rounded="full"
+              loading={isLoading}
+              icon={<ArrowRight className="w-5 h-5" />}
+            />
+          </div>
+        </form>
+        {/* </div> */}
+        {/* </FormCardWrapper> */}
 
         {/* Stepper Section */}
-        <div className="flex ">
-          <ProductStepper />
+        <div className="relative">
+          <div className="sticky top-24">
+            <ProductStepper />
+          </div>
         </div>
       </div>
 

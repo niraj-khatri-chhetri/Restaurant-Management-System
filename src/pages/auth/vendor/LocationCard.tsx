@@ -43,7 +43,7 @@ const LocationCard: React.FC<Props> = ({
   };
 
   return (
-    <div className="mb-4 border shadow-sm bg-gray-50 dark:border-gray-800 p-4 rounded-md">
+    <div className="mb-4 border shadow-sm  dark:border-gray-800 p-4 rounded-md">
       <section className="mb-4">
         <div className="flex justify-between">
           <h2 className="mb-2 px-2 text-xs flex justify-between font-semibold uppercase tracking-wider text-gray-500">

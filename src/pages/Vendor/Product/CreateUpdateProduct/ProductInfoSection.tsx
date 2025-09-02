@@ -1,8 +1,9 @@
-import React from 'react';
-import { useFormik } from 'formik';
-import SectionWrapper from '@components/Wrapper/SectionWrapper';
-import Row from '@components/Wrapper/Row';
 import Input from '@components/Input';
+import Row from '@components/Wrapper/Row';
+import SectionWrapper from '@components/Wrapper/SectionWrapper';
+import { getFormikErrorMessage } from '@utils/helpers';
+import { useFormik } from 'formik';
+import React from 'react';
 import { ProductFormValues } from 'types/product';
 
 interface ProductInfoSectionProps {
@@ -10,7 +11,7 @@ interface ProductInfoSectionProps {
 }
 
 const ProductInfoSection: React.FC<ProductInfoSectionProps> = ({ formik }) => {
-  const { values, handleChange, setFieldValue } = formik;
+  const { values, handleChange, touched, errors } = formik;
 
   return (
     <SectionWrapper
@@ -28,6 +29,11 @@ const ProductInfoSection: React.FC<ProductInfoSectionProps> = ({ formik }) => {
           value={values.title}
           formik={formik}
           isRequired
+          errorMessage={getFormikErrorMessage(
+            'title',
+            formik.errors,
+            formik.touched
+          )}
         />
 
         <Input
@@ -40,59 +46,11 @@ const ProductInfoSection: React.FC<ProductInfoSectionProps> = ({ formik }) => {
           value={values.discount}
           formik={formik}
           isRequired
-        />
-
-        {/* price */}
-        <Input
-          type="number"
-          name={`variants[0].price`}
-          id={`variants[0].price`}
-          placeholder="Enter price (Npr.)"
-          label="price"
-          onChange={handleChange}
-          value={values?.variants?.[0].variantAttributes?.price}
-          formik={formik}
-          isRequired
-        />
-
-        {/* stock */}
-        <Input
-          type="number"
-          name={`variants[0].stock`}
-          id={`variants[0].stock`}
-          placeholder="Enter stock (quantity)"
-          label="Stock"
-          onChange={handleChange}
-          value={values?.variants?.[0].variantAttributes?.stock}
-          formik={formik}
-          isRequired
-        />
-
-        <Input
-          type="text"
-          name={`variants[0].sku`}
-          id={`variants[0].sku`}
-          placeholder="Enter Stock Keeping Unit"
-          label="SKU"
-          onChange={handleChange}
-          value={values?.variants?.[0].variantAttributes?.sku}
-          formik={formik}
-          isRequired
-        />
-
-        {/* images */}
-        <Input
-          id={`variants[0].images`}
-          name={`variants[0].images`}
-          type="file"
-          label="Image"
-          placeholder="Select a image for product"
-          formik={formik}
-          onChange={(e) => {
-            const file = e.currentTarget.files?.[0];
-            setFieldValue(`variants[0].images`, file || null);
-          }}
-          isRequired
+          errorMessage={getFormikErrorMessage(
+            'discount',
+            formik.errors,
+            formik.touched
+          )}
         />
       </Row>
 
@@ -106,6 +64,11 @@ const ProductInfoSection: React.FC<ProductInfoSectionProps> = ({ formik }) => {
         value={values.description}
         formik={formik}
         isRequired
+        errorMessage={getFormikErrorMessage(
+          'description',
+          formik.errors,
+          formik.touched
+        )}
       />
     </SectionWrapper>
   );

@@ -21,7 +21,7 @@ import TemplateSection from './TemplateSection';
 import {
   useCategorySubmit,
   useCategoryValidationSchema,
-} from './categoryHooks';
+} from '@pages/Vendor/hooks/categoryHooks';
 
 export type ToggleState = {
   isVariant: boolean;
@@ -199,6 +199,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({
                 showSelectedCategory={!!selectedCategory}
                 openModal={openModal}
                 resetCategory={resetCategory}
+                formik={formik}
               />
             </Row>
           )}

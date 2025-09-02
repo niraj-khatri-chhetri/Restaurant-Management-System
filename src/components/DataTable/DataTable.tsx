@@ -27,7 +27,7 @@ interface DataTableProps<T> {
 }
 
 // -------- main --------
-export default function DataTableTanstack<T>({
+export default function DataTable<T>({
   data,
   columns,
   isLoading = false,

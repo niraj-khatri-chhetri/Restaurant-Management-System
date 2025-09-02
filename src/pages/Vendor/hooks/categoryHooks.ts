@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { FormikHelpers } from 'formik';
-import { CategoryFormValues, ToggleState } from './CreateCategory';
+import { FormikHelpers, validateYupSchema } from 'formik';
+
 import * as Yup from 'yup';
 
 import { handleApiRequest } from '@utils/apiHandlers';
@@ -9,34 +9,32 @@ import {
   useUpdateCategoryMutation,
 } from '@store/vendor/category';
 
-import {
-  booleanSchema,
-  descriptionSchema,
-  dynamicNameSchema,
-  mediaSchema,
-  optionStringSchema,
-} from '@validation/commonSchemas';
+import { validationSchemas } from '@validation/commonSchemas';
 import { useNavigate } from 'react-router-dom';
 import { CategoryHierarchy } from 'types/category';
+import {
+  CategoryFormValues,
+  ToggleState,
+} from '../Category/CreateUpdateCategory/CreateCategory';
 
 // Category Validation Schema
 export const useCategoryValidationSchema = (toggle: ToggleState) => {
   return Yup.object({
-    name: dynamicNameSchema('Category name'),
-    description: descriptionSchema,
-    media: mediaSchema,
+    name: validationSchemas.dynamicName('Category name'),
+    description: validationSchemas.description,
+    media: validationSchemas.media,
     ...(toggle.isVariant && {
       variantTemplates: Yup.array().of(
         Yup.object({
-          name: dynamicNameSchema('Variant Name'),
+          name: validationSchemas.dynamicName('Variant Name'),
 
           type: Yup.string()
             .oneOf(['select', 'radio', 'checkbox'], 'Invalid variant type')
             .required('Variant type is required'),
 
-          options: optionStringSchema,
+          options: validationSchemas.optionString,
 
-          isRequired: booleanSchema,
+          isRequired: validationSchemas.boolean,
 
           displayOrder: Yup.number()
             .typeError('Display order must be a number')

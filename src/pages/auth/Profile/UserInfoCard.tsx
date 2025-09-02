@@ -10,13 +10,7 @@ import { ArrowRight, Mail, Phone, User, UserCircle } from 'lucide-react';
 import Row from '../../../components/Wrapper/Row';
 import Button from '../../../components/Button/Button';
 
-import {
-  firstNameSchema,
-  lastNameSchema,
-  usernameSchema,
-  phoneSchema,
-  emailSchema,
-} from '../../../validation/commonSchemas';
+import { validationSchemas } from '../../../validation/commonSchemas';
 import { useUpdateProfileMutation } from '../../../store/vendor/profile';
 import { handleApiRequest } from '../../../utils/apiHandlers';
 
@@ -34,10 +28,10 @@ function InfoItem({ label, value }: { label: string; value?: string }) {
 }
 
 const validationSchema = Yup.object({
-  firstname: firstNameSchema,
-  lastname: lastNameSchema,
-  phone_number: phoneSchema,
-  email: emailSchema,
+  firstname: validationSchemas.firstName,
+  lastname: validationSchemas.lastName,
+  phone_number: validationSchemas.phone,
+  email: validationSchemas.email,
 });
 
 export default function UserInfoCard() {

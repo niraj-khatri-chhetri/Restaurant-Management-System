@@ -3,25 +3,6 @@ import { RootState } from '@store/store';
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
-const steps = [
-  {
-    step: 1,
-    title: 'Category & variants',
-    description: 'Product category & variant selection',
-  },
-  {
-    step: 2,
-    title: 'Basic info section',
-    description:
-      'Product Basic info section including price, title description',
-  },
-  {
-    step: 3,
-    title: 'Confirm',
-    description: 'Confirm to sell product',
-  },
-];
-
 const ProductStepper = () => {
   const { currentStep, steps } = useSelector(
     (state: RootState) => state.stepper
