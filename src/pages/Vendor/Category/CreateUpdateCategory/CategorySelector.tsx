@@ -29,7 +29,6 @@ const CategorySelector: React.FC<CategorySelectorProps> = ({
       <div
         onClick={() => {
           openModal();
-          setFieldTouched('category', true);
         }}
         className={clsx(
           'group flex shadow-sm items-center justify-between gap-3 px-3 py-2 rounded-xl border cursor-pointer transition-all duration-200',

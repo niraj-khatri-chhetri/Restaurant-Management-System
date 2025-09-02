@@ -48,6 +48,7 @@ const CreateProduct: React.FC<CreateProductProps> = ({
   const [createProduct, { isLoading }] = useCreateProductMutation();
 
   const { selectedCategory, resetCategory } = useCategoryContext();
+  console.log('🚀 ~ CreateProduct ~ selectedCategory:', selectedCategory);
 
   const showSelectedCategory =
     !!selectedCategory && (selectedCategory.children?.length ?? 0) === 0;
@@ -76,12 +77,19 @@ const CreateProduct: React.FC<CreateProductProps> = ({
     },
   });
 
-  const { handleSubmit, values } = formik;
+  const { handleSubmit, values, touched, errors, setFieldTouched } = formik;
+  console.log('🚀 ~ CreateProduct ~ values:', values);
 
   useEffect(() => {
-    const steps = getStepStatus(values, formik.errors, formik.touched);
-    console.log('🚀 ~ CreateProduct ~ steps:', steps);
-  }, [formik.values, formik.touched, formik.errors]);
+    if (showSelectedCategory) {
+      setFieldTouched('category', false);
+    }
+  }, [selectedCategory]);
+
+  // useEffect(() => {
+  //   const steps = getStepStatus(values, formik.errors, formik.touched);
+  //   console.log('🚀 ~ CreateProduct ~ steps:', steps);
+  // }, [formik.values, formik.touched, formik.errors]);
 
   return (
     <>
