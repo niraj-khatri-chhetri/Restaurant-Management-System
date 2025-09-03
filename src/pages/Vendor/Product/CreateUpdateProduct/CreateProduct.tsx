@@ -75,6 +75,8 @@ const CreateProduct: React.FC<CreateProductProps> = ({
     errors,
     setFieldTouched,
     setFieldValue,
+    isValid,
+    dirty,
   } = formik;
 
   useEffect(() => {
@@ -138,6 +140,7 @@ const CreateProduct: React.FC<CreateProductProps> = ({
               rounded="full"
               loading={isLoading}
               icon={<ArrowRight className="w-5 h-5" />}
+              disabled={!isValid || !dirty || isLoading}
             />
           </div>
         </form>
