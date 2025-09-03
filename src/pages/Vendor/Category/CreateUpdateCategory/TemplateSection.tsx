@@ -42,7 +42,6 @@ const TemplateSection: React.FC<TemplateSectionProps> = ({
   addTemplate,
   removeVariant,
 }) => {
-  console.log('🚀 ~ TemplateSection ~ values:', values);
   const { errors, touched } = formik;
 
   return (

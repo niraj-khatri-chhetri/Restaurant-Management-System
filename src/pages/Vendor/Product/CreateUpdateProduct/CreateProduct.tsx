@@ -47,18 +47,21 @@ const CreateProduct: React.FC<CreateProductProps> = ({
   );
 
   const formik = useFormik<ProductFormValues>({
-    // enableReinitialize: true,
+    enableReinitialize: true,
     initialValues: getProductInitialValues({
       categoryVariants,
       selectedCategory,
     }),
     validationSchema: getProductValidationSchema(categoryVariants),
-    onSubmit: (values) => {
+    onSubmit: (values, { resetForm }) => {
       const requestFn = () => createProduct(values);
       const options = {
         successMessage: 'Product successfully created',
         errorMessage: 'Product creation failed. Please try again',
-        onSuccess: (data: any) => console.log('PRODUCT', data),
+        onSuccess: () => {
+          resetForm();
+          resetCategory?.();
+        },
       };
 
       handleApiRequest(requestFn, options);
@@ -73,18 +76,21 @@ const CreateProduct: React.FC<CreateProductProps> = ({
     setFieldTouched,
     setFieldValue,
   } = formik;
-  console.log('🚀 ~ CreateProduct ~ values:', values);
-  // console.log('🚀 ~ CreateProduct ~ errors:', errors);
 
   useEffect(() => {
     if (showSelectedCategory) {
-      setFieldValue('category', selectedCategory?._id ?? null);
+      setFieldValue('category', selectedCategory?._id);
+    } else {
+      setFieldValue('category', null);
     }
-
-    // if (!selectedCategory) {
-    //   setFieldValue('variantState', {});
-    // }
   }, [selectedCategory, showSelectedCategory]);
+
+  useEffect(() => {
+    if (!values.hasVariants) {
+      setFieldValue('variants', null);
+      setFieldValue('variantState', null);
+    }
+  }, [values.hasVariants]);
 
   return (
     <>
@@ -107,6 +113,7 @@ const CreateProduct: React.FC<CreateProductProps> = ({
                 openModal={openModal}
                 resetCategory={resetCategory}
                 formik={formik}
+                switchComponent
               />
             </div>
 

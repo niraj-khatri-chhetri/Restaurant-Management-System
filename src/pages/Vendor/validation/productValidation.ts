@@ -40,6 +40,8 @@ export const getProductValidationSchema = (categoryVariants: any[]) =>
     discount: validationSchemas.dynamicNumber('Discount'),
     description: validationSchemas.description,
     category: validationSchemas.dynamicName('Category'),
+    brand: validationSchemas.dynamicName('Brand'),
+    tags: validationSchemas.optionString,
 
     // Toggle for variants
     hasVariants: validationSchemas.boolean,

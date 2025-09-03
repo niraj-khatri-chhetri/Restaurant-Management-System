@@ -15,4 +15,6 @@ export interface ProductFormValues {
   variants?: ProductVariant[];
   variantState?: Record<string, string | string[]>;
   hasVariants: boolean;
+  tags: string[];
+  brand: string;
 }

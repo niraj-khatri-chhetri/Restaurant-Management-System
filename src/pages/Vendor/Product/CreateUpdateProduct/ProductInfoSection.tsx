@@ -1,4 +1,5 @@
 import Input from '@components/Input';
+import MultiSelect from '@components/Input/MultiSelect';
 import Row from '@components/Wrapper/Row';
 import SectionWrapper from '@components/Wrapper/SectionWrapper';
 import { getFormikErrorMessage } from '@utils/helpers';
@@ -11,7 +12,7 @@ interface ProductInfoSectionProps {
 }
 
 const ProductInfoSection: React.FC<ProductInfoSectionProps> = ({ formik }) => {
-  const { values, handleChange, touched, errors } = formik;
+  const { values, handleChange, touched, errors, setFieldValue } = formik;
 
   return (
     <SectionWrapper
@@ -51,6 +52,41 @@ const ProductInfoSection: React.FC<ProductInfoSectionProps> = ({ formik }) => {
             formik.errors,
             formik.touched
           )}
+        />
+      </Row>
+      <Row column={2}>
+        <Input
+          type="text"
+          name="brand"
+          id="brand"
+          placeholder="Enter product's brand"
+          label="Brand"
+          onChange={handleChange}
+          value={values.brand}
+          formik={formik}
+          isRequired
+          errorMessage={getFormikErrorMessage(
+            'brand',
+            formik.errors,
+            formik.touched
+          )}
+        />
+
+        <MultiSelect
+          label="Tags"
+          options={[]}
+          value={(values.tags || []).map((opt) => ({
+            value: opt,
+            text: opt,
+          }))}
+          onChange={(selectedOptions) =>
+            setFieldValue(
+              'tags',
+              selectedOptions.map((opt) => opt.value)
+            )
+          }
+          allowCustom={true}
+          errorMessage={getFormikErrorMessage('tags', errors, touched)}
         />
       </Row>
 

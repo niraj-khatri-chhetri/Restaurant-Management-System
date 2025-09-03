@@ -38,6 +38,8 @@ export const getProductInitialValues = ({
     discount: null,
     hasVariants: false,
     description: '',
+    brand: '',
+    tags: [],
   };
 
   const variantTemplates = {
@@ -59,6 +61,11 @@ export const getProductInitialValues = ({
     // variants: [variantTemplates],
 
     // variantState: getEmptyVariantState(categoryVariants),
+
+    ...(basicInfo.hasVariants && {
+      variants: [variantTemplates],
+      variantState: getEmptyVariantState(categoryVariants),
+    }),
   };
   return initialValues;
 };

@@ -17,6 +17,7 @@ interface CategorySelectorProps {
   resetCategory?: () => void;
   errorMessage?: string;
   formik: ReturnType<typeof useFormik<ProductFormValues>>;
+  switchComponent?: boolean;
 }
 
 const CategorySelector: React.FC<CategorySelectorProps> = ({
@@ -25,14 +26,15 @@ const CategorySelector: React.FC<CategorySelectorProps> = ({
   openModal,
   resetCategory,
   formik,
+  switchComponent = false,
 }) => {
-  const { errors, touched, setFieldTouched, values, setFieldValue } = formik;
+  const { errors, touched, values, setFieldValue } = formik;
   return (
     <SectionWrapper
-      className="lg:p-6 p-4 border rounded-xl bg-white dark:bg-gray-800"
+      className="lg:p-5 p-4 border rounded-xl bg-white dark:bg-gray-800"
       title="Product Category"
     >
-      <Row column={2} className="mb-2">
+      <Row column={switchComponent ? 2 : 1} className="mb-2">
         <div className="flex flex-col gap-1 w-full">
           <div
             onClick={() => {
@@ -98,13 +100,15 @@ const CategorySelector: React.FC<CategorySelectorProps> = ({
           />
         </div>
 
-        <div className="flex items-center justify-center border rounded-md shadow-sm">
-          <Switch
-            label="Has variants"
-            isChecked={values.hasVariants}
-            onChange={() => setFieldValue('hasVariants', !values.hasVariants)}
-          />
-        </div>
+        {switchComponent && (
+          <div className="flex items-center justify-center border rounded-md shadow-sm">
+            <Switch
+              label="Has variants"
+              isChecked={values.hasVariants}
+              onChange={() => setFieldValue('hasVariants', !values.hasVariants)}
+            />
+          </div>
+        )}
       </Row>
     </SectionWrapper>
   );
