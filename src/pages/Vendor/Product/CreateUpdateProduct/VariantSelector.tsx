@@ -37,6 +37,7 @@ const VariantSelection: React.FC<VariantSelectorProps> = ({
   formik,
 }) => {
   const { values, setFieldValue, setFieldTouched, touched, errors } = formik;
+  console.log('🚀 ~ VariantSelection ~ values:', values);
   const { overlay: toggle, toggleOverlay: onToggle } = useVariantToggle();
 
   //  Run effect whenever dropdown closes
@@ -51,7 +52,7 @@ const VariantSelection: React.FC<VariantSelectorProps> = ({
     options: string | string[]
   ) => {
     const updatedVariantState = {
-      ...values.variantState,
+      ...values?.variantState,
       [variantName]: options,
     };
 
@@ -64,17 +65,22 @@ const VariantSelection: React.FC<VariantSelectorProps> = ({
       acc[key] = Array.isArray(value) ? value : [value];
       return acc;
     }, {} as Record<string, string[]>);
+    console.log(
+      '🚀 ~ updateVariantOptions ~ normalizedVariantState:',
+      normalizedVariantState
+    );
 
     //buil variant combos
 
     const comboVariants = generateCombinations(normalizedVariantState);
+    console.log('🚀 ~ updateVariantOptions ~ comboVariants:', comboVariants);
 
     const generatedVariants = comboVariants.map((attrs) => ({
       variantAttributes: attrs,
       sku: Object.values(attrs).join('-').toUpperCase(),
-      price: values.variants[0]?.price,
-      stock: values.variants[0]?.stock,
-      images: values.variants[0]?.images || [],
+      price: (values.variants && values.variants[0]?.price) || 0,
+      stock: (values.variants && values.variants[0]?.stock) || 0,
+      images: (values.variants && values.variants[0]?.images) || [],
       isActive: true,
     }));
 

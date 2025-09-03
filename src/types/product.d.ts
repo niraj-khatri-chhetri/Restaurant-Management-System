@@ -11,7 +11,8 @@ export interface ProductFormValues {
   title: string;
   discount: number | null;
   description: string;
-  category: string | undefined;
-  variants: ProductVariant[];
-  variantState: Record<string, string | string[]>;
+  category: string | undefined | null;
+  variants?: ProductVariant[];
+  variantState?: Record<string, string | string[]>;
+  hasVariants: boolean;
 }

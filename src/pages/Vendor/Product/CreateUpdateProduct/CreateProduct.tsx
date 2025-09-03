@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 
 import { useFormik } from 'formik';
 import { ArrowRight } from 'lucide-react';
-import * as Yup from 'yup';
 
 import { useCategoryVariants } from '@hooks/api/useCategoryVariants';
 import VariantSelector from './VariantSelector';
@@ -11,20 +10,15 @@ import PageBreadcrumb from '@components/common/PageBreadCrumb';
 import CategorySelector from '@pages/Vendor/Category/CreateUpdateCategory/CategorySelector';
 import Button from '@components/Button/Button';
 import CategoryModal from '@pages/Vendor/Category/CreateUpdateCategory/CategoryModal';
-import {
-  getProductInitialValues,
-  getStepStatus,
-} from '@pages/Vendor/helpers/formHelpers';
+import { getProductInitialValues } from '@pages/Vendor/helpers/formHelpers';
 import { ProductFormValues } from 'types/product';
 import { useCreateProductMutation } from '@store/vendor/product';
 import { handleApiRequest } from '@utils/apiHandlers';
 import ProductStepper from './ProductStepper';
 import ProductVariantSection from './ProductVariantSection';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '@store/store';
+
 import ProductInfoSection from './ProductInfoSection';
-import { validationSchemas } from '@validation/commonSchemas';
-import { getFormikErrorMessage } from '@utils/helpers';
+
 import { getProductValidationSchema } from '@pages/Vendor/validation/productValidation';
 import { isVariantStateComplete } from '@pages/Vendor/helpers/productUtils';
 
@@ -41,14 +35,9 @@ const CreateProduct: React.FC<CreateProductProps> = ({
   closeModal,
   categoryLoading = false,
 }) => {
-  const dispatch = useDispatch();
-  const { currentStep, steps } = useSelector(
-    (state: RootState) => state.stepper
-  );
   const [createProduct, { isLoading }] = useCreateProductMutation();
 
   const { selectedCategory, resetCategory } = useCategoryContext();
-  console.log('🚀 ~ CreateProduct ~ selectedCategory:', selectedCategory);
 
   const showSelectedCategory =
     !!selectedCategory && (selectedCategory.children?.length ?? 0) === 0;
@@ -65,7 +54,6 @@ const CreateProduct: React.FC<CreateProductProps> = ({
     }),
     validationSchema: getProductValidationSchema(categoryVariants),
     onSubmit: (values) => {
-      console.log('🚀 ~ CreateProduct ~ values:', values);
       const requestFn = () => createProduct(values);
       const options = {
         successMessage: 'Product successfully created',
@@ -77,19 +65,26 @@ const CreateProduct: React.FC<CreateProductProps> = ({
     },
   });
 
-  const { handleSubmit, values, touched, errors, setFieldTouched } = formik;
+  const {
+    handleSubmit,
+    values,
+    touched,
+    errors,
+    setFieldTouched,
+    setFieldValue,
+  } = formik;
   console.log('🚀 ~ CreateProduct ~ values:', values);
+  // console.log('🚀 ~ CreateProduct ~ errors:', errors);
 
   useEffect(() => {
     if (showSelectedCategory) {
-      setFieldTouched('category', false);
+      setFieldValue('category', selectedCategory?._id ?? null);
     }
-  }, [selectedCategory]);
 
-  // useEffect(() => {
-  //   const steps = getStepStatus(values, formik.errors, formik.touched);
-  //   console.log('🚀 ~ CreateProduct ~ steps:', steps);
-  // }, [formik.values, formik.touched, formik.errors]);
+    // if (!selectedCategory) {
+    //   setFieldValue('variantState', {});
+    // }
+  }, [selectedCategory, showSelectedCategory]);
 
   return (
     <>
@@ -116,7 +111,7 @@ const CreateProduct: React.FC<CreateProductProps> = ({
             </div>
 
             {/* VARIANT SECTION */}
-            {categoryVariants.length > 0 && selectedCategory && (
+            {showSelectedCategory && values.hasVariants && (
               <VariantSelector
                 categoryVariants={categoryVariants}
                 formik={formik}
@@ -124,9 +119,9 @@ const CreateProduct: React.FC<CreateProductProps> = ({
             )}
           </>
 
-          {selectedCategory && isVariantStateComplete(values.variantState) && (
-            <ProductVariantSection formik={formik} />
-          )}
+          {selectedCategory &&
+            isVariantStateComplete(values.variantState || {}) &&
+            values.hasVariants && <ProductVariantSection formik={formik} />}
 
           <div className="flex items-center justify-end gap-4 mt-4">
             <Button

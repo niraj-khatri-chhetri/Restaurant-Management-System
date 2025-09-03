@@ -16,14 +16,15 @@ export const createProductPayload = (values: ProductFormValues) => {
   const payload = { ...values };
 
   // Extract images from each variant
-  payload.variants.forEach((variant, index) => {
-    if (variant.images && variant.images.length > 0) {
-      variant.images.forEach((file: File) => {
-        formData.append(`variants[${index}].images`, file);
-      });
-      delete variant.images; // keep JSON clean
-    }
-  });
+  payload.variants &&
+    payload.variants.forEach((variant, index) => {
+      if (variant.images && variant.images.length > 0) {
+        variant.images.forEach((file: File) => {
+          formData.append(`variants[${index}].images`, file);
+        });
+        delete variant.images; // keep JSON clean
+      }
+    });
 
   Object.entries(payload).forEach(([key, value]) => {
     if (value === null || value === undefined) return;
